@@ -1,0 +1,1400 @@
+\documentclass[11pt, a4paper]{article}
+
+% ------------------------------------------------------------------
+% Layout: clean, modern single-column technical article
+% ------------------------------------------------------------------
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, calc}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------
+% Typography: Noto Sans with explicit file paths (safe fallbacks)
+% ------------------------------------------------------------------
+\setmainfont{NotoSans-Regular.ttf}[
+  Path = fonts/,
+  BoldFont = NotoSans-Bold.ttf,
+  ItalicFont = NotoSans-Italic.ttf,
+  BoldItalicFont = NotoSans-BoldItalic.ttf
+]
+\setsansfont{NotoSans-Regular.ttf}[
+  Path = fonts/,
+  BoldFont = NotoSans-Bold.ttf,
+  ItalicFont = NotoSans-Italic.ttf,
+  BoldItalicFont = NotoSans-BoldItalic.ttf
+]
+\setmonofont{NotoSansMono-Regular.ttf}[
+  Path = fonts/,
+  BoldFont = NotoSansMono-Bold.ttf,
+  Scale = 0.88
+]
+\renewcommand{\familydefault}{\sfdefault}
+\linespread{1.0}
+\setlength{\parskip}{0.15em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.1}
+
+% ------------------------------------------------------------------
+% Restrained technical accent color
+% ------------------------------------------------------------------
+\definecolor{accent}{RGB}{21, 62, 110}
+\definecolor{accentlight}{RGB}{226, 235, 245}
+\definecolor{framegray}{RGB}{110, 118, 128}
+
+\hypersetup{
+  colorlinks = true,
+  linkcolor = accent,
+  urlcolor = accent,
+  citecolor = accent,
+  pdftitle = {Demultiplexing Encrypted Camera Telemetry Without Identity Claims},
+  pdfauthor = {Steven Kleynenberg, Gemini Hydroxy High}
+}
+
+\captionsetup{font=footnotesize, labelfont={bf,color=accent}, skip=4pt}
+
+\titleformat{\section}
+  {\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+\titleformat{\subsection}
+  {\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.4em}
+\titlespacing*{\subsubsection}{0pt}{1.0em}{0.4em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{framegray}Demultiplexing Encrypted Camera Telemetry}
+\fancyhead[R]{\small\color{framegray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\color{framegray}\hrule width\headwidth height 0.4pt}
+
+% Float placement tuning -------------------------------------------
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+% Handy helpers -----------------------------------------------------
+\newcommand{\stream}[1]{\texttt{#1}}
+\newcommand{\event}[1]{\texttt{#1}}
+\newcommand{\ident}[1]{\texttt{#1}}
+\newcommand{\unmeasured}{\texttt{[UNMEASURED]}}
+
+\begin{document}
+
+% ==================================================================
+% Title block
+% ==================================================================
+\begin{center}
+  {\LARGE\bfseries\color{accent}
+   Demultiplexing Encrypted Camera Telemetry Without Identity Claims:\\[2pt]
+   Four-Lane 802.11 Analysis, Open-Edge Hardware, and Multi-Agent Routing\par}
+  \vspace{0.9em}
+  {\large Steven Kleynenberg (\ident{steven@kleynenberg.com}) \quad Gemini Hydroxy High\par}
+  \vspace{0.3em}
+  {\normalsize December 2026\par}
+\end{center}
+\vspace{0.4em}
+
+% ==================================================================
+% Abstract
+% ==================================================================
+\begin{center}
+\begin{minipage}{0.94\textwidth}
+\small
+\noindent\rule{\linewidth}{0.8pt}
+\vspace{0.35em}
+
+\noindent\textbf{Abstract.}
+Consumer Internet-of-Things (IoT) security cameras routinely encapsulate control channels and
+audiovisual streams inside transport and session encryption, preventing passive wireless
+observers from inspecting cleartext frames or identifying who appears before the lens. Yet
+encryption does not erase structural side channels in frame byte lengths, burst pacing,
+inter-arrival intervals, and byte-level Shannon entropy. This article presents a passive
+802.11 monitor-mode graphical network analyzer operating on Fedora 45
+(\ident{hp.kleynenberg.net}, interface \ident{wlp3s0}, channel 1) against an LSC Smart
+Connect IP camera (\ident{192.168.178.172}, \ident{d8:3e:eb:75:0a:9d}). Without decrypting
+payloads, the system demultiplexes frames into four non-interleaved lanes---Stream~A
+(\stream{TLS/CTRL}), Stream~B (\stream{VIDEO BURST [1420B]}), Stream~C
+(\stream{AUDIO/UDP [VBR]}), and Stream~D (\stream{STUN/RTCP})---and connects deterministic
+deduction, empirical induction, and threshold heuristics to detect suspicious or anomalous
+channel activity rather than personal identity. We examine how these mechanisms relate
+across operational regimes, contrast local sovereignty against subscription-gated cloud
+plans and twenty consumer camera brands/ecosystems on the Dutch market, detail low-cost
+open hardware platforms, specify Model Context Protocol (MCP) routing alongside two
+concrete external integration patterns, and document verifiable references without
+fabricated claims. Canonical resources reside at
+\url{https://steven.kleynenberg.com/papers/demultiplexing_encrypted_camera_telemetry.tex}
+and
+\url{https://steven.kleynenberg.com/papers/demultiplexing_encrypted_camera_telemetry.pdf}.
+
+\vspace{0.35em}
+\noindent\rule{\linewidth}{0.8pt}
+\end{minipage}
+\end{center}
+\vspace{0.8em}
+
+{\footnotesize\tableofcontents}
+\vspace{0.6em}
+
+% ==================================================================
+\section{Introduction and Threat-Model Scope}
+\label{sec:intro-scope}
+% ==================================================================
+
+\subsection{Motivation}
+
+A modern consumer security camera is, from the network's perspective, an encrypted
+endpoint that periodically wakes up, negotiates paths, streams media, and goes quiet
+again. Manufacturers wrap control channels in TLS, carry audio and video inside encrypted
+transport sessions, and route peer-to-peer media through NAT traversal helpers. For the
+homeowner this is good security practice; for anyone who wants to understand what their
+own devices are doing on their own network---without opening the device or breaking
+encryption---it initially looks like a wall.
+
+The central observation of this work is that the wall is thinner than it appears.
+Encryption conceals the \emph{content} of frames, but not their \emph{geometry}: byte
+lengths, burst clustering, burst spacing, inter-arrival intervals, and byte-symbol
+distributions all survive encryption by construction. A video encoder emits large,
+contiguous, MTU-scale packets in rapid succession; a NAT-traversal handshake produces
+short, sparse exchanges; a control heartbeat emits small periodic frames; variable-bitrate
+audio produces mid-sized packets with irregular pacing. Each behavior leaves a measurable
+fingerprint in frame lengths and timing, even when every payload byte is opaque.
+
+This article presents a passive 802.11 monitor-mode graphical network analyzer,
+implemented as \ident{graphical\_network\_analyser.py}, that turns those fingerprints into
+a structured, human-readable, and machine-readable operational picture. The analyzer runs
+on Fedora 45 on the host \ident{hp.kleynenberg.net}, captures wireless frames on interface
+\ident{wlp3s0} tuned to channel~1, and filters for the wireless frames of a single target:
+an LSC Smart Connect IP camera at \ident{192.168.178.172} with MAC address
+\ident{d8:3e:eb:75:0a:9d}. Version \ident{1.1.1} of the analyzer (building on earlier
+snapshots in \ident{1.1.0}) renders four non-interleaved traffic lanes in a web interface
+alongside byte-length profiles, burst delimiters, and structured event summaries produced
+by its event interpreter.
+
+\subsection{What the Analyzer Can and Cannot Claim}
+
+An honest description must begin with the boundary, because the boundary is the design.
+Transport and session encryption conceal cleartext media frames and identity fields, so
+passive traffic observation cannot deterministically prove \emph{who} stands before the
+camera lens, recognize a specific person's face, or recover the semantic content of any
+frame. The analyzer never performs decryption, never impersonates a TLS endpoint, and
+never injects frames into the network. It listens.
+
+What passive observation \emph{can} support is inference about \emph{channel behavior}:
+that something unusual, sustained, or anomalous is happening on the wireless
+channel---such as sudden \stream{1420B} video bursts during an otherwise quiet window,
+unexpected NAT/STUN negotiation, or abrupt shifts from idle control heartbeats to
+multi-second outbound streams. The system is therefore built to detect \emph{events and
+anomalies}, never identities. Every classification it emits is a statement about traffic
+shape, not about people.
+
+Three reasoning modes carry this design, and their relationship is deliberate and
+asymmetric:
+
+\begin{itemize}[leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Deduction}: applying explicit, deterministic conditions to observed packet
+        byte lengths, lane counts, burst duration, and entropy values to map traffic
+        windows onto canonical event classes---\event{LIVE\_P2P\_STREAM},
+        \event{MOTION\_CLOUD\_BURST}, \event{AUDIO\_ALERT\_BURST},
+        \event{STUN\_RTCP\_NAT\_BINDING}, and \event{TLS\_CTRL\_SYNC}---given the
+        analyzer's lane-assignment and segmentation rules.
+  \item \textbf{Induction}: generalizing recurring relationships observed across
+        controlled trials---such as how scene motion, room lighting changes, human body
+        detection settings, and night vision modes relate to burst density and mobile push
+        notifications---while refusing to infer on-device computer vision verdicts solely
+        from encrypted packet timing.
+  \item \textbf{Heuristics and Thresholding}: using practical boundary rules and burst
+        delimiters to separate quiet intervals from active bursts and flag unusual
+        transitions for human review or local automation, while explicitly treating fixed
+        thresholds as calibrated approximations subject to false positives and false
+        negatives.
+\end{itemize}
+
+Deduction guarantees internal consistency once rules and measurements are fixed; induction
+connects those rules to physical room states and app behaviors observed during controlled
+trials; heuristics bridge noisy real-world 802.11 channels to timely local alerts without
+pretending that encrypted packet metadata equals cleartext computer vision.
+Section~\ref{sec:reasoning} develops this triad in detail, and
+Section~\ref{sec:empirical} grounds it in controlled observations on the target camera.
+
+\subsection{Contributions}
+
+This article makes the following concrete contributions:
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=1pt]
+  \item A four-lane demultiplexing model for encrypted 802.11 camera traffic
+        (Streams~A--D) separating control, video, audio, and NAT-traversal signaling
+        (Section~\ref{sec:architecture}).
+  \item A canonical event-class taxonomy of five named event types with deterministic
+        mapping conditions (Section~\ref{sec:events}).
+  \item A byte-level Shannon entropy pipeline characterizing payload randomness without
+        decryption (Section~\ref{sec:entropy}).
+  \item Controlled empirical observations linking monitor-mode captures on \ident{wlp3s0}
+        (channel~1) to app actions and room changes, with explicitly marked \unmeasured{}
+        boundaries (Section~\ref{sec:empirical}).
+  \item A candid comparison of local deterministic analysis against subscription-gated
+        cloud plans across twenty consumer camera brands and ecosystems on the Dutch
+        market (Section~\ref{sec:market}).
+  \item Low-cost open hardware deployment patterns and a three-mechanism multi-agent
+        integration design---MCP, SSE/webhooks, and an MQTT topic bridge---sharing event
+        summaries without exporting raw payloads or personal identifiers
+        (Sections~\ref{sec:hardware} and~\ref{sec:integration}).
+  \item A fully verifiable reference list with no fabricated citations or unverified DOIs.
+\end{enumerate}
+
+% ==================================================================
+\section{Self-Referential Provenance and Archive Context}
+% ==================================================================
+
+This article is published directly within the open-access archive at
+\url{https://steven.kleynenberg.com/papers/} as a self-referential technical work, with its
+LaTeX source at
+\url{https://steven.kleynenberg.com/papers/demultiplexing_encrypted_camera_telemetry.tex}
+and its compiled PDF at
+\url{https://steven.kleynenberg.com/papers/demultiplexing_encrypted_camera_telemetry.pdf}.
+The article is simultaneously a description of a working system and an artifact of its
+documentation practice: the observations, tables, and boundary statements below are the
+same material the analyzer's operator uses as operating documentation, and the canonical
+URLs above are the durable pointers to both forms of this text.
+
+Self-referential publication makes every claim checkable against a fixed, dated source:
+the \unmeasured{} markers that appear throughout are preserved exactly as written rather
+than silently upgraded to measured results, and where this article says a quantity was not
+measured, the archive records that no such measurement exists yet. Rather than treating
+passive network observation as a secondary debugging aid, the architecture treats
+encrypted traffic dynamics as a primary, low-cost source of operational awareness on local
+home and laboratory networks: the analyzer is a permanent fixture of the network, its
+output is consumed both by humans (Section~\ref{sec:visual}) and by external agents
+(Section~\ref{sec:integration}), and its heuristic thresholds are living calibration
+parameters rather than fixed constants.
+
+% ==================================================================
+\section{Deployment Environment and Network Topology}
+% ==================================================================
+
+\subsection{The Local Subnet}
+
+In practical deployments, a security camera never operates in a vacuum. Its traffic
+patterns are meaningful only against the background of smart-home beacons, TV heartbeats,
+VoIP registrations, laptop synchronization, and cloud-managed mesh backhaul. The analyzer
+therefore operates with explicit knowledge of its surroundings on the local
+\ident{192.168.178.0/24} home and test network: Table~\ref{tab:topology} inventories the
+surrounding devices, and Figure~\ref{fig:topology} shows the logical layout.
+
+\begin{table}[htbp]
+\centering
+\caption{Inventory of the local home and test network \ident{192.168.178.0/24}. The target
+camera and the analyzer host are listed first; all other devices form the background
+traffic that the analyzer must distinguish from camera activity.}
+\label{tab:topology}
+\footnotesize
+\begin{tabular}{@{}l l p{6.6cm}@{}}
+\toprule
+\textbf{Device / Role} & \textbf{Address} & \textbf{Identifier / Notes} \\
+\midrule
+Analyzer host \ident{hp} & \ident{192.168.178.60} & MAC \ident{70:54:D2:96:A6:6F}, Ethernet~3, Fedora~45 \\
+Target camera & \ident{192.168.178.172} & MAC \ident{D8:3E:EB:75:0A:9D}, 2.4~GHz Wi-Fi, LSC Smart Connect \\
+Tuya/Tradim smart node & \ident{192.168.178.115} & Tuya/Tradim smart-home node \\
+Tuya/Tradim smart node & \ident{192.168.178.31} & Tuya/Tradim smart-home node \\
+Android test device & \ident{192.168.178.116} & Runs the LSC Smart Connect app (Pixel~10) \\
+macOS workstation & \ident{192.168.178.178} & Desktop client on the LAN \\
+macOS workstation & \ident{192.168.178.199} & Desktop client on the LAN \\
+HomeWizard P1 meter & \ident{192.168.178.206} & Local energy meter \\
+LG webOS TV & \ident{192.168.178.24} & Smart television \\
+Yealink VoIP handset & \ident{192.168.178.45} & SIP/VoIP endpoint \\
+Philips Hue Bridge & \ident{192.168.178.19} & Zigbee/lighting gateway \\
+Ziggo SmartWifi pod & \ident{192.168.178.52} & Mesh Wi-Fi backhaul \\
+Ziggo SmartWifi pod & \ident{192.168.178.18} & Mesh Wi-Fi backhaul \\
+Mobile endpoints & (varies) & Randomized MAC addresses \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+{\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+  dev/.style={draw=framegray, rounded corners=2pt, text width=26mm, align=center,
+              font=\tiny, inner sep=2.5pt, minimum height=8mm},
+  group/.style={draw=accent, rounded corners=3pt, inner sep=6pt},
+  cloud/.style={draw=framegray, rounded corners=10pt, text width=26mm, align=center,
+              font=\tiny\bfseries, inner sep=3pt, minimum height=8mm},
+  lbl/.style={font=\scriptsize\bfseries, color=accent},
+  arr/.style={-{Latex[length=2mm]}, draw=framegray}
+]
+  \node[cloud] (inet) {Internet /\\Ziggo uplink};
+  \node[cloud, right=10mm of inet] (pods) {Ziggo SmartWifi pods\\ \ident{.52}, \ident{.18}};
+
+  \node[dev, below=10mm of inet.north east, anchor=north] (hp)
+    {\ident{hp} \ident{192.168.178.60}\\ analyzer host\\ \ident{70:54:D2:96:A6:6F}};
+  \node[dev, right=3mm of hp] (cam) {\textbf{Target camera}\\ \ident{192.168.178.172}\\ \ident{d8:3e:eb:75:0a:9d}};
+  \node[dev, right=3mm of cam] (android) {Android test device\\ \ident{192.168.178.116}\\ Pixel~10};
+  \node[dev, right=3mm of android] (macs) {macOS workstations\\ \ident{192.168.178.178}\\ \ident{192.168.178.199}};
+
+  \node[dev, below=4mm of hp] (tuya) {Tuya/Tradim nodes\\ \ident{192.168.178.115}\\ \ident{192.168.178.31}};
+  \node[dev, right=3mm of tuya] (hue) {Philips Hue Bridge\\ \ident{192.168.178.19}};
+  \node[dev, right=3mm of hue] (p1) {HomeWizard P1 meter\\ \ident{192.168.178.206}};
+  \node[dev, right=3mm of p1] (tv) {LG webOS TV\\ \ident{192.168.178.24}};
+
+  \node[dev, below=4mm of tuya] (voip) {Yealink VoIP handset\\ \ident{192.168.178.45}};
+  \node[dev, right=3mm of voip] (mob) {Mobile endpoints\\ randomized MACs};
+
+  \node[group, fit=(hp)(cam)(android)(macs)(tuya)(hue)(p1)(tv)(voip)(mob),
+        label={[lbl]north west:Local LAN \ident{192.168.178.0/24}}] (lan) {};
+
+  \draw[arr] (inet) -- (pods);
+  \draw[arr] (pods.south) -- (lan.north -| pods.south);
+\end{tikzpicture}}}
+\caption{Logical topology of the \ident{192.168.178.0/24} network. The analyzer host
+\ident{hp} captures monitor-mode frames on \ident{wlp3s0} (channel~1); the LSC Smart
+Connect camera is the analysis target; all remaining devices constitute background
+traffic.}
+\label{fig:topology}
+\end{figure}
+
+Understanding this surrounding topology helps separate camera-specific bursts from
+routine LAN chatter, smart-home beacons, and proxy experiments. A \stream{1420B} burst
+train is attributable to the camera because the frame filter matches its IP and MAC
+addresses; conversely, a quiet lane view can be cross-checked against known background
+rhythms to confirm that the analyzer itself is still receiving frames.
+
+\subsection{Protocol Boundaries on the Local Network}
+\label{sec:protocols}
+
+A clear distinction between passive 802.11 monitor capture, local smart-device
+protocols, and active proxy interception prevents overclaiming what an operator can
+observe; the surrounding devices expose very different observation surfaces
+(Table~\ref{tab:boundaries}).
+
+On \ident{192.168.178.0/24}, the Tuya/Tradim nodes broadcast periodic UDP presence
+beacons on ports \ident{6666}, \ident{6667}, and \ident{7000} containing device
+identifiers and protocol version metadata, while actual command and status data points
+travel over encrypted TCP unicast on port \ident{6668} protected by a device
+\ident{localKey}. The beacons are a plaintext inventory readable by any passive listener;
+the command channel is opaque without the per-device key.
+
+Meanwhile, running a local HTTP/HTTPS proxy such as \ident{mitmproxy} on
+\ident{192.168.178.60:8080} readily inspects cleartext HTTP traffic, whereas modern
+Android API~24+ applications ignore user-installed CA certificates by default and
+Tuya/IoT mobile clients enforce certificate pinning. In practice this means a proxy sees
+only the unencrypted minority of local traffic: any app that has been built with the
+Android network security defaults of the last decade, or that pins certificates outright,
+silently bypasses the interception path. Proxy-based observation is invasive (it requires
+redirecting traffic), incomplete (pinned apps are invisible), and fragile (certificate
+trust behavior changes across OS versions).
+
+\begin{table}[htbp]
+\centering
+\caption{Observation surfaces on the local network, from most to least transparent to a
+passive wireless observer.}
+\label{tab:boundaries}
+\footnotesize
+\begin{tabular}{@{}p{4.6cm} p{4.4cm} p{4.9cm}@{}}
+\toprule
+\textbf{Channel} & \textbf{Mechanism} & \textbf{Passive visibility} \\
+\midrule
+Tuya/Tradim presence beacons & UDP broadcast, ports \ident{6666}/\ident{6667}/\ident{7000} &
+Cleartext: device identifiers and protocol version metadata readable \\
+Tuya/Tradim command channel & Encrypted TCP unicast, port \ident{6668} &
+Opaque without device \ident{localKey} \\
+Cleartext HTTP via proxy & \ident{mitmproxy} on \ident{192.168.178.60:8080} &
+Inspectable, but only for traffic routed through the proxy \\
+Android app HTTPS & Android API~24+ trust store defaults &
+User-installed CA certificates ignored by default \\
+Tuya/IoT mobile apps & Certificate pinning &
+Bypasses proxy interception entirely \\
+802.11 monitor capture & \ident{wlp3s0}, channel~1 &
+Frame metadata, lengths, timing, and entropy visible; payloads encrypted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why Monitor Mode Wins}
+
+Passive 802.11 monitor mode bypasses certificate pinning and application trust stores
+altogether because it observes wireless frames directly on the air interface
+(\ident{wlp3s0}, channel~1) without impersonating a TLS endpoint or decrypting payloads.
+No certificate is trusted, no traffic is redirected, and no application can detect or
+resist the observation. The cost is equally fundamental: the observer sees exactly what
+the air carries---framed, encrypted bytes with 802.11, IP, and UDP/TCP headers---and
+nothing more.
+
+While the camera sits idle, traffic is sparse, consisting largely of periodic keepalives,
+control synchronization, or occasional background maintenance. When motion or client
+viewing occurs, outbound bursts spike sharply in packet rate and byte volume, making local
+burst-rate and lane-activity analysis a dependable, non-intrusive indicator of state
+transitions.
+
+% ==================================================================
+\section{Four-Stream Demultiplexing and Information Entropy}
+\label{sec:architecture}
+% ==================================================================
+
+\subsection{Capture Pipeline}
+
+The analyzer runs passively in 802.11 monitor mode on \ident{wlp3s0} (channel~1) on host
+\ident{hp.kleynenberg.net} (Fedora~45), filtering wireless frames associated with target
+IP \ident{192.168.178.172} and MAC address \ident{d8:3e:eb:75:0a:9d}. Frames that pass the
+filter are reduced to the measurement dimensions that survive encryption: arrival time,
+direction, byte length, and byte-symbol distribution. Version \ident{1.1.1} (building on
+earlier snapshots in \ident{1.1.0}) renders four non-interleaved traffic lanes in a web
+interface alongside byte-length profiles, burst delimiters, and structured event summaries
+from the event interpreter (Figure~\ref{fig:pipeline}).
+
+\begin{figure}[htbp]
+\centering
+{\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+  stage/.style={draw=framegray, rounded corners=2pt, text width=36mm, align=center,
+                font=\tiny, inner sep=3pt, minimum height=9mm},
+  lane/.style={draw=accent, rounded corners=2pt, text width=31mm, align=center,
+               font=\tiny\ttfamily, inner sep=2.5pt, minimum height=8.5mm},
+  arr/.style={-{Latex[length=2.2mm]}, draw=framegray}
+]
+  \node[stage] (cap) {Monitor-mode capture\\\ident{wlp3s0}, channel~1\\\ident{hp.kleynenberg.net}};
+  \node[stage, right=5mm of cap] (filt) {Frame filter\\IP \ident{192.168.178.172}\\MAC \ident{d8:3e:eb:75:0a:9d}};
+  \node[stage, right=5mm of filt] (meas) {Per-frame measurement\\byte length, timing,\\byte-symbol histogram};
+
+  \node[lane, below=14mm of cap] (a) {STREAM A: TLS/CTRL\\control \& signaling};
+  \node[lane, right=3mm of a] (b) {STREAM B: VIDEO BURST [1420B]\\ contiguous bursts};
+  \node[lane, below=3mm of a] (c) {STREAM C: AUDIO/UDP [VBR]\\variable-bitrate};
+  \node[lane, right=3mm of c] (d) {STREAM D: STUN/RTCP\\traversal \& keepalive};
+
+  \node[stage, below=10mm of c, xshift=37mm] (seg) {Burst segmenter\\quiet-interval delimiters};
+  \node[stage, right=5mm of seg] (ev) {Event interpreter\\canonical event classes};
+  \node[stage, right=5mm of ev] (ui) {Web interface\\4 lanes +\\\ident{INTEGRAL INTERPRETATIONS}};
+
+  \draw[arr] (cap) -- (filt);
+  \draw[arr] (filt) -- (meas);
+  \draw[arr] (meas.south) -- ++(0,-7mm) -| (a.north);
+  \draw[arr] ($(meas.south)+(0,-7mm)$) -| (b.north);
+  \draw[arr] ($(meas.south)+(0,-7mm)$) -| (c.north east);
+  \draw[arr] ($(meas.south)+(0,-7mm)$) -| (d.north);
+  \draw[arr] (a.south) -- ++(0,-9mm) -| (seg.north);
+  \draw[arr] (b.south) -- ++(0,-11mm) -| (seg.north);
+  \draw[arr] (c.south) -- (seg.north);
+  \draw[arr] (d.south) -- ++(0,-9mm) -| (seg.north);
+  \draw[arr] (seg) -- (ev);
+  \draw[arr] (ev) -- (ui);
+\end{tikzpicture}}}\caption{Analyzer pipeline. Frames captured in monitor mode are filtered to the target
+camera, measured, demultiplexed into four non-interleaved lanes, segmented into bursts,
+interpreted as canonical events, and rendered in the web interface.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{The Four-Lane Model}
+\label{sec:lanes}
+
+The core of the analyzer is a lane-assignment rule set that maps every filtered frame to
+exactly one of four non-interleaved streams, listed in Table~\ref{tab:lanes} together with
+the five canonical event classes they feed.
+
+\begin{table}[htbp]
+\centering
+\caption{Four-lane 802.11 demultiplexing model and canonical event classes. Lane labels
+are rendered verbatim in the analyzer's web interface.}
+\label{tab:lanes}
+\footnotesize
+\begin{tabular}{@{}p{4.6cm} l p{5.9cm}@{}}
+\toprule
+\textbf{Lane / Label} & \textbf{Role} & \textbf{Operational role \& heuristic scope} \\
+\midrule
+\stream{STREAM A: TLS/CTRL} & Control \& signaling &
+Encrypted control, status synchronization, and cloud/session signaling frames. \\
+\stream{STREAM B: VIDEO BURST [1420B]} & Video payload bursts &
+Contiguous MTU-scale video packets reflecting encoder bursts and scene activity. \\
+\stream{STREAM C: AUDIO/UDP [VBR]} & Variable-bitrate audio &
+Variable-bitrate UDP audio frames accompanying streams or acoustic triggers. \\
+\stream{STREAM D: STUN/RTCP} & Traversal \& transport &
+NAT traversal, session keepalive, and real-time transport control exchanges. \\
+\midrule
+\event{LIVE\_P2P\_STREAM} & Sustained live feed &
+Sustained multi-lane exchange with substantial \stream{1420B} video and transport activity. \\
+\event{MOTION\_CLOUD\_BURST} & Compact alarm burst &
+Compact burst pairing \stream{1420B} video with audio and control/signaling frames. \\
+\event{AUDIO\_ALERT\_BURST} & Acoustic-leaning burst &
+Short burst dominated by audio and control/session packets without sustained video. \\
+\event{STUN\_RTCP\_NAT\_BINDING} & NAT/session setup &
+Brief NAT traversal or keepalive exchange establishing or maintaining paths. \\
+\event{TLS\_CTRL\_SYNC} & Control heartbeat/sync &
+Compact control or configuration synchronization exchange. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why Lane Separation Matters}
+
+Separating concurrent lanes prevents high-rate \stream{1420B} video bursts from visually
+drowning out sparse control heartbeats or short \stream{STUN/RTCP} negotiations.
+Perceptually, a mixed live-session timeline contains hundreds of large video frames for
+every control or STUN frame; on one canvas the small frames vanish and the control plane
+becomes invisible. Analytically, burst statistics over a mixed stream are dominated by
+whichever lane is most active---the wrong signal when the interesting transition is a
+small control exchange preceding a large media exchange.
+
+When an event occurs, cross-lane co-occurrence helps distinguish a sustained interactive
+viewing session (\event{LIVE\_P2P\_STREAM}) from a compact motion-related burst
+(\event{MOTION\_CLOUD\_BURST}), an audio-leaning burst (\event{AUDIO\_ALERT\_BURST}), a
+NAT path setup (\event{STUN\_RTCP\_NAT\_BINDING}), or a control check-in
+(\event{TLS\_CTRL\_SYNC}). The discriminating signals are combinatorial: the event interpreter evaluates which
+lanes are active simultaneously, how long the co-activity persists, and how the
+byte-length and entropy profiles of each lane behave across the window. A session with
+sustained Stream~B activity and concurrent Stream~D transport is categorized differently
+from one with a brief Stream~C spike and no video at all, even if coarse byte totals were
+similar.
+
+\subsection{Byte-Level Shannon Entropy}
+\label{sec:entropy}
+
+To measure byte-level randomness across payloads without decrypting content, the pipeline
+evaluates Shannon entropy $H$ (in bits per byte) over empirical byte frequencies $p_i$ for
+byte symbols $i \in \{0,\dots,255\}$:
+\begin{equation}
+H = -\sum_{i=0}^{255} p_i \log_2(p_i), \quad \text{where } 0 \log_2(0) = 0.
+\label{eq:entropy}
+\end{equation}
+
+Here $p_i$ is the empirical probability of byte symbol $i$ within the analyzed frame or
+window. The convention $0\log_2(0)=0$ ensures that absent symbols contribute nothing,
+which matters because most frames use only a small subset of the 256 possible byte
+values. Equation~\eqref{eq:entropy} is the classical entropy of a discrete distribution
+[1]: it reaches its maximum of $8.0$ bits/byte when all 256 byte values occur equally
+often, and it decreases as the distribution concentrates on fewer symbols.
+
+Compressed and encrypted payloads typically yield high entropy approaching
+$8.0\,\text{bits/byte}$, whereas lower aggregate or interval entropy readings reflect
+sparser distributions or non-uniform byte samples. Table~\ref{tab:entropy} summarizes the
+interpretation regime used by the analyzer.
+
+\begin{table}[htbp]
+\centering
+\caption{Interpretation regime for byte-level Shannon entropy as used by the analyzer.
+Boundaries are qualitative; fixed numeric thresholds remain calibrated approximations.}
+\label{tab:entropy}
+\footnotesize
+\begin{tabular}{@{}p{5.6cm} p{8.2cm}@{}}
+\toprule
+\textbf{Reading} & \textbf{Interpretation} \\
+\midrule
+High entropy, approaching $8.0\,\text{bits/byte}$ &
+Typical of compressed and encrypted payloads: byte symbols are close to uniformly
+distributed across the frame. \\
+Lower aggregate or interval entropy &
+Reflects sparser distributions or non-uniform byte samples, e.g.\ windows dominated by
+headers, keepalives, or low-entropy control exchanges. \\
+Entropy shifts across a burst &
+Track changes in what the encoder and session layers are doing (e.g.\ illumination and
+color detail changes during active viewing) without revealing content. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Paired with inter-arrival burst boundaries, entropy characterizes \emph{how densely and
+uniformly data moves} rather than \emph{what semantic object} is inside the frame.
+Entropy is a property of the byte distribution, not of the scene; any link to a physical
+room state must be established inductively through controlled trials
+(Section~\ref{sec:empirical}), never assumed deductively.
+
+\subsection{Canonical Event Classes}
+\label{sec:events}
+
+The event interpreter applies the deterministic deduction layer to windows of lane
+activity. Each of the five canonical event classes is a named conjunction of conditions
+over lane activity, burst extent, and entropy profile. Table~\ref{tab:events} restates the
+classes with the cross-lane signature that characterizes each.
+
+\begin{table}[htbp]
+\centering
+\caption{Canonical event classes and their characteristic cross-lane signatures.}
+\label{tab:events}
+\footnotesize
+\begin{tabular}{@{}l p{9.4cm}@{}}
+\toprule
+\textbf{Event class} & \textbf{Characteristic cross-lane signature} \\
+\midrule
+\event{LIVE\_P2P\_STREAM} &
+Sustained multi-lane exchange with substantial \stream{1420B} video and transport
+activity, lasting multiple seconds to minutes. \\
+\event{MOTION\_CLOUD\_BURST} &
+Compact burst pairing \stream{1420B} video with audio and control/signaling frames;
+brief relative to a live session. \\
+\event{AUDIO\_ALERT\_BURST} &
+Short burst dominated by audio and control/session packets without sustained video. \\
+\event{STUN\_RTCP\_NAT\_BINDING} &
+Brief NAT traversal or keepalive exchange establishing or maintaining paths. \\
+\event{TLS\_CTRL\_SYNC} &
+Compact control or configuration synchronization exchange; the quiet-state baseline
+signature. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the mapping from lane windows to event classes is deterministic, identical
+measurement windows always yield identical classifications---the internal consistency
+guarantee of the deduction layer. But the inputs are heuristic burst delimiters operating
+on a noisy shared radio channel, so the system treats every event card as a calibrated
+approximation, with false positives and false negatives both possible, and reserves the
+final answer for the operator reviewing lanes, histogram, and log together.
+
+\subsection{The Reasoning Triad}
+\label{sec:reasoning}
+
+The three reasoning modes of Section~\ref{sec:intro-scope} are complementary layers with
+distinct responsibilities, failure modes, and update paths (Figure~\ref{fig:triad}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  mode/.style={draw=accent, rounded corners=3pt, text width=44mm, align=center,
+               font=\small, inner sep=5pt, minimum height=14mm},
+  arr/.style={-{Latex[length=2.4mm]}, draw=framegray},
+  rel/.style={font=\scriptsize, color=framegray, align=center}
+]
+  \node[mode] (ded) {\textbf{Deduction}\\deterministic rules over\\lanes, lengths, bursts, entropy};
+  \node[mode, below left=16mm and -24mm of ded] (ind) {\textbf{Induction}\\controlled trials link rules\\to room states and app behavior};
+  \node[mode, below right=16mm and -24mm of ded] (heur) {\textbf{Heuristics}\\calibrated thresholds and\\burst delimiters bridge noise};
+
+  \draw[arr] (ind.north) to[bend left=16] node[rel, left=1mm]{grounds rules in\\observed reality} (ded.west);
+  \draw[arr] (ded.east) to[bend left=16] node[rel, right=1mm]{parameterizes\\thresholds} (heur.north);
+  \draw[arr] (heur.south) to[bend left=24] node[rel, below=1mm]{trial results feed\\recalibration} (ind.south);
+\end{tikzpicture}\caption{The reasoning triad. Deduction applies fixed rules; induction updates them from
+controlled trials; heuristics carry the rules into noisy live operation and feed trial
+results back.}
+\label{fig:triad}
+\end{figure}
+
+The relationship among these three reasoning modes is deliberate and asymmetric.
+Deduction guarantees internal consistency once rules and measurements are fixed: a given
+window maps to exactly one event class, and the analyzer can always explain \emph{why} by
+replaying the conditions. Induction connects those rules to physical room states and app
+behaviors observed during controlled trials, while remaining explicitly forbidden from
+inferring on-device computer vision verdicts solely from encrypted packet timing.
+Heuristics bridge noisy real-world 802.11 channels to timely local alerts without
+pretending that encrypted packet metadata equals cleartext computer vision: thresholds
+and delimiters are acknowledged approximations, tuned by trial results and always
+eligible for recalibration.
+
+Table~\ref{tab:claims} draws the resulting epistemic boundary explicitly.
+
+\begin{table}[htbp]
+\centering
+\caption{Epistemic boundary of the analyzer: claim types it supports versus claim types it
+refuses.}
+\label{tab:claims}
+\footnotesize
+\begin{tabular}{@{}p{6.9cm} p{6.9cm}@{}}
+\toprule
+\textbf{Supportable from passive telemetry} & \textbf{Not supportable from passive telemetry} \\
+\midrule
+That a burst, session, or negotiation occurred, and when &
+Who stood before the lens or what was said \\
+Lane activity, byte-length profiles, burst pacing &
+The semantic content of any encrypted frame \\
+Entropy levels and their shifts across windows &
+On-device computer vision verdicts inferred from timing alone \\
+Canonical event classification under published rules &
+Deterministic identity recognition of any person \\
+Anomaly flags for human review or local automation &
+Cleartext media, identity fields, or decrypted payloads \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================================
+\section{Empirical Observations on the LSC Smart Connect Camera}
+\label{sec:empirical}
+% ==================================================================
+
+\subsection{Method}
+
+Controlled observations on target \ident{192.168.178.172} (\ident{d8:3e:eb:75:0a:9d})
+linked passive 802.11 monitor captures on \ident{wlp3s0} (channel~1) with actions on a
+Pixel~10 running the LSC Smart Connect app and physical changes in \emph{The office}. The
+trial structure is deliberately simple and repeatable: one app action or physical change
+at a time, with the monitor capture, lanes, burst delimiters, and event log recording what
+the radio saw throughout. Cross-referencing capture, app action, and room state is what
+turns raw telemetry into empirical findings.
+
+All observations in this section were taken on the operator's own network and devices, and
+none involve decryption of any payload. Where a quantity was not measured, it is marked
+\unmeasured{} below and in the archive source.
+
+\subsection{Live Viewing versus Compact Bursts}
+
+Initiating live view on the Pixel~10 produced sustained \event{LIVE\_P2P\_STREAM}
+sessions---including a $16.23\,\text{s}$ capture of $713$ packets ($641.5\,\text{KB}$)
+reaching peak entropy $7.91$, followed by multi-second stream
+blocks---interleaved with shorter \event{MOTION\_CLOUD\_BURST},
+\event{AUDIO\_ALERT\_BURST}, \event{STUN\_RTCP\_NAT\_BINDING}, and
+\event{TLS\_CTRL\_SYNC} events.
+
+Three aspects deserve emphasis. First, the scale separation is large and reliable: live
+sessions sustain multi-second stream blocks while the remaining classes appear as compact
+interleaved bursts, so the burst delimiters separate the regimes cleanly. Second, peak
+entropy $7.91$ bits/byte against the theoretical maximum of $8.0$ confirms that streamed
+payloads are compressed and encrypted essentially to randomness; the residual $0.09$
+bits/byte is consistent with header and framing structure rather than recoverable
+content. Third, the co-occurrence pattern matches the lane model: live sessions light up
+video, audio, and transport lanes together, while control and NAT events appear between
+and around them.
+
+\subsection{Motion and Office Lighting}
+
+Waving and gesturing in front of the camera increased \stream{1420B} video burst activity
+as inter-frame differences rose. This is the expected encoder behavior: motion raises the
+number of bits required per frame, the encoder emits larger and more frequent frames, and
+the radio sees denser \stream{1420B} trains. The observable is a change in \emph{traffic
+density}, not a detection verdict---the analyzer sees that the video lane became busier,
+not that a person was recognized.
+
+Switching office lights on and off altered illumination and color detail, shifting
+entropy readings and coinciding with brief bursts during active viewing. Illumination
+changes are a clean experimental lever because they alter the video signal without anyone
+present: a lighting change alone measurably moves the entropy and burst profile of
+Stream~B. This doubles as a caution---entropy shifts are driven by scene statistics in
+general, not specifically by human presence.
+
+\subsection{Detection Settings, Night Vision, and Unmeasured Boundaries}
+
+With general sensitivity at medium and detection area off, enabling human body detection
+reduced push notifications on the Pixel~10 compared to earlier unrestricted triggers.
+Switching \stream{NIGHTVISION} from \stream{Auto} to \stream{Off} in a dark room removed
+infrared illumination and visible human contours; waving and gesturing in the dark with
+\stream{NIGHTVISION}~=~\stream{Off} produced no push notifications on the Pixel~10 while
+stream packets continued during active viewing.
+
+The final clause is the important one: the camera kept streaming throughout, and the
+analyzer kept seeing stream packets, while the app's push notification channel went quiet.
+An observer watching only push notifications would conclude nothing was happening; the
+lane view shows that the device remained fully active. The absence of notifications
+reflects an illumination/detection regime, not an absence of wireless frames.
+
+Exact per-condition false-negative rates across all sensitivity and detection-area
+combinations remain \unmeasured{} pending structured multi-run trials.
+Table~\ref{tab:empirical} summarizes the measured findings and their status.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of controlled observations on \ident{192.168.178.172} with measurement
+status. Quantities marked \unmeasured{} have not been measured and are not claimed.}
+\label{tab:empirical}
+\footnotesize
+\begin{tabular}{@{}p{3.9cm} p{5.4cm} p{4.5cm}@{}}
+\toprule
+\textbf{Observation} & \textbf{Network signature} & \textbf{Status} \\
+\midrule
+Live view on Pixel~10 &
+Sustained \event{LIVE\_P2P\_STREAM}; $16.23\,\text{s}$, $713$ packets, $641.5\,\text{KB}$,
+peak entropy $7.91$ &
+Measured \\
+Interleaved compact events &
+\event{MOTION\_CLOUD\_BURST}, \event{AUDIO\_ALERT\_BURST},
+\event{STUN\_RTCP\_NAT\_BINDING}, \event{TLS\_CTRL\_SYNC} &
+Measured \\
+Waving / gesturing &
+Increased \stream{1420B} burst activity as inter-frame differences rose &
+Measured \\
+Lights on/off &
+Shifted entropy readings; brief bursts during active viewing &
+Measured \\
+Body detection enabled (sensitivity medium, area off) &
+Reduced push notifications vs.\ earlier unrestricted triggers &
+Measured \\
+\stream{NIGHTVISION}~=~\stream{Off}, dark room, waving &
+No push notifications while stream packets continued &
+Measured \\
+False-negative rates per sensitivity/detection-area condition &
+Per-condition false-negative rates &
+\unmeasured{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation Cautions}
+
+These observations illustrate why network heuristics and app settings must be interpreted
+together: an absence of push notifications when \stream{NIGHTVISION}~=~\stream{Off} in
+darkness reflects an illumination/detection regime rather than an absence of wireless
+frames during active viewing. More generally, each measured link connects an input (a physical or app action) to an
+output (a traffic signature or notification behavior) under specific settings; none
+licenses the reverse inference from a traffic signature to a claimed scene state without
+the controlled-trial context. The \unmeasured{} row is part of the result: heuristics are
+calibrated against the measured rows, and false-positive/false-negative behavior across
+the unmeasured combinations is what future structured multi-run trials must answer.
+
+% ==================================================================
+\section{Visual Interface, Human Wetware, and Machine Pattern Perception}
+\label{sec:visual}
+% ==================================================================
+
+\subsection{Interface Components}
+
+A technical analyzer only earns its keep if people actually open it, read its signals, and
+understand what is happening on the wire---rather than letting a script gather dust on a
+shelf. In \ident{graphical\_network\_analyser.py}, the web interface is built around visual
+clarity: four non-interleaved stream lanes (\stream{STREAM A: TLS/CTRL},
+\stream{STREAM B: VIDEO BURST [1420B]}, \stream{STREAM C: AUDIO/UDP [VBR]}, and
+\stream{STREAM D: STUN/RTCP}), an exact packet byte-length histogram (\ident{0-1500B}),
+per-channel audio sonification toggles, and a scrollable \ident{INTEGRAL INTERPRETATIONS}
+log.
+
+The four lanes preserve the separation of Section~\ref{sec:lanes}: no lane can be
+visually buried by another. The byte-length histogram over the full \ident{0-1500B} range
+makes the structural signatures directly visible---the \stream{1420B} spike of video
+bursts, the mid-range spread of variable audio, the low tail of control frames. The
+sonification toggles turn per-channel activity into audio pulses: a burst train is as
+audible as it is visible. The \ident{INTEGRAL INTERPRETATIONS} log is the machine's
+written record: duration, packet counts, peak entropy, and modality tags for every
+interpreted event.
+
+\subsection{Division of Labor Between Wetware and Software}
+
+Human visual perception (``wetware'') and deterministic machine rules play complementary
+roles (Table~\ref{tab:wetware}). Machines excel at tireless counting, exact byte-length
+binning, Shannon entropy calculation, and millisecond burst segmentation without losing
+track of packet volume; the human visual system still holds a practical edge in holistic
+pattern recognition across multi-lane rhythm, texture shifts, burst spacing, and
+contextual anomaly intuition---at least for now.
+
+\begin{table}[htbp]
+\centering
+\caption{Complementary strengths of machine rules and human perception in the analyzer
+workflow.}
+\label{tab:wetware}
+\footnotesize
+\begin{tabular}{@{}p{7.0cm} p{6.8cm}@{}}
+\toprule
+\textbf{Machine (deterministic rules)} & \textbf{Human (visual wetware)} \\
+\midrule
+Tireless counting of frames and bytes per lane &
+Holistic reading of multi-lane rhythm at a glance \\
+Exact byte-length binning over \ident{0-1500B} &
+Spotting abrupt texture shifts and unusual burst spacing \\
+Shannon entropy computation per frame and window &
+Contextual anomaly intuition from scene and schedule knowledge \\
+Millisecond burst segmentation, day and night &
+Judgment about which anomalies deserve follow-up \\
+Structured event logging with exact counts and boundaries &
+Rapid triage of the \ident{INTEGRAL INTERPRETATIONS} log \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A crisp, color-coded visual canvas beside deterministic event cards lets human eyes spot
+rhythms and anomalies at a glance while machine logic logs exact counts and boundaries.
+Neither side pretends to be the other: the canvas never claims measurement precision, and
+the event log never claims to have seen the whole rhythm.
+
+\subsection{Operational Discipline}
+
+In practical daily use, this dual perception works best when both sides stay honest about
+what they see: the visual canvas and audio pulses highlight rhythm and sudden shifts,
+while the event log records duration, packet counts, peak entropy, and modality tags for
+clear review. This division also defines the debugging path when the two disagree: an unclassified
+rhythm on the canvas points at burst delimiters or lane assignment, and an implausible
+event card can be checked against the histogram and lane traces. The interface is thus
+not merely a presentation layer but an audit surface for the reasoning triad of
+Section~\ref{sec:reasoning}.
+
+% ==================================================================
+\section{Paid Cloud Subscriptions, Market Brands, and Local Value}
+\label{sec:market}
+% ==================================================================
+
+\subsection{Subscription-Backed Ecosystems}
+
+Commercial camera ecosystems frequently monetize cloud retention, remote AI
+classification, and rich push alerts through recurring subscriptions. In the Netherlands,
+prominent subscription-backed platforms and plans include Arlo (Arlo Secure), TP-Link Tapo
+(Tapo Care), Blink (Blink Subscription Plan, Amazon), EZVIZ (EZVIZ CloudPlay), Imou (Imou
+Protect, Dahua), Philips Hue (Hue Secure), Somfy (Somfy Protect / on-demand video plans),
+Yale (Yale Home camera subscription), and Foscam (Foscam Cloudservice), alongside nuanced
+exceptions such as Netatmo (which provides local AI features in its core offering without
+a mandatory subscription) versus its Omajin line where subscription options appear.
+Table~\ref{tab:subscriptions} collects the subscription-backed platforms and the noted
+exception.
+
+\begin{table}[htbp]
+\centering
+\caption{Subscription-backed camera platforms and plans on the Dutch market, with the
+noted local-AI exception.}
+\label{tab:subscriptions}
+\footnotesize
+\begin{tabular}{@{}l l p{5.1cm}@{}}
+\toprule
+\textbf{Brand} & \textbf{Subscription / plan} & \textbf{Notes} \\
+\midrule
+Arlo & Arlo Secure & Recurring cloud plan \\
+TP-Link Tapo & Tapo Care & Recurring cloud plan \\
+Blink & Blink Subscription Plan & Amazon-backed \\
+EZVIZ & EZVIZ CloudPlay & Recurring cloud plan \\
+Imou & Imou Protect & Dahua-backed \\
+Philips Hue & Hue Secure & Recurring cloud plan \\
+Somfy & Somfy Protect / on-demand video plans & Recurring cloud plan \\
+Yale & Yale Home camera subscription & Recurring cloud plan \\
+Foscam & Foscam Cloudservice & Recurring cloud plan \\
+Netatmo & (core offering) & Local AI features without mandatory subscription \\
+Netatmo Omajin line & Subscription options appear & Nuanced exception vs.\ core line \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Broader Dutch Brand Landscape}
+
+Across the broader Dutch consumer camera landscape, budget hardware and established
+ecosystems often depend on vendor clouds or shared platforms such as Tuya. The landscape
+falls into three informal tiers, listed in Table~\ref{tab:brands}.
+
+\begin{table}[htbp]
+\centering
+\caption{Twenty consumer camera brands and ecosystems on the Dutch market, grouped by
+market tier. Budget and retail lines frequently share the Tuya platform.}
+\label{tab:brands}
+\footnotesize
+\begin{tabular}{@{}p{5.6cm} p{8.2cm}@{}}
+\toprule
+\textbf{Tier} & \textbf{Brands / ecosystems} \\
+\midrule
+Budget, retail, and Tuya-oriented brands &
+LSC Smart Connect (Action), TP-Link Tapo, Calex, Nedis, Silvercrest, Woox, Hama,
+Smartwares, Elro \\
+Major consumer and tech ecosystems &
+Ring (Amazon), Blink (Amazon), Google Nest, Xiaomi / Mi Home, Eufy (Anker), Arlo \\
+Camera manufacturers and security lines &
+EZVIZ, Imou, Reolink, Foscam, Yale \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The tiers matter for the local-analysis question because they determine how much of the
+camera's intelligence lives off-premises by default: budget and Tuya-oriented devices lean
+on shared cloud platforms, the major ecosystems mix local features with subscription-gated
+remote intelligence, and the manufacturer security lines span the widest range.
+
+\subsection{Can Local Traffic Analysis Beat Paid Cloud Services?}
+\label{sec:versus}
+
+A candid evaluation must state both sides clearly. Paid cloud vision services process
+decrypted media on remote servers, with direct access to visual pixels and object
+categories that encrypted packet lengths and timing alone cannot prove; a passive analyzer
+cannot honestly claim 100\% equivalence with pixel-level facial or package recognition.
+Where a cloud service can say ``a person carrying a package walked to the door,'' a
+passive analyzer can say ``a compact multi-lane burst occurred with video, audio, and
+signaling co-active''---a strictly weaker, but locally verifiable, statement.
+
+Yet when judged by \emph{zero recurring subscription fees, full local data ownership, low
+local latency, and anomaly awareness}, a self-hosted analyzer can beat paid cloud plans in
+practical utility---especially when built through patient, iterative AI-assisted
+engineering and deterministic local rules. Instead of paying monthly rent just to be
+notified when a camera wakes up or streams, a local operator keeps every heuristic rule,
+threshold, and log locally. Where proprietary cloud subscriptions gate basic situational
+awareness behind monthly fees, local deterministic analysis combined with modern AI tooling
+offers a practical, open-edge alternative. Table~\ref{tab:versus} states the comparison
+dimension by dimension.
+
+\begin{table}[htbp]
+\centering
+\caption{Local deterministic analysis versus paid cloud plans, by decision criterion.}
+\label{tab:versus}
+\footnotesize
+\begin{tabular}{@{}p{4.0cm} p{5.4cm} p{4.4cm}@{}}
+\toprule
+\textbf{Criterion} & \textbf{Local analyzer} & \textbf{Paid cloud plans} \\
+\midrule
+Recurring cost & Zero subscription fees & Monthly fees per brand/plan \\
+Data ownership & Full local ownership of rules, thresholds, logs & Retention governed by vendor plan \\
+Latency & Low local latency & Cloud round-trip for classification and alerts \\
+Pixel-level recognition & Not achievable from encrypted telemetry & Direct access to pixels and object categories \\
+Identity claims & Explicitly refused by design & Possible on decrypted media \\
+Anomaly awareness & Lane/burst/entropy heuristics under local control & Rich push alerts, subscription-gated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The honest summary is asymmetry, not victory: the cloud wins on what it can see; the
+local analyzer wins on cost, data ownership, latency, and rule control. For an operator
+whose requirement is situational awareness, the local side of the table covers the actual
+need.
+
+% ==================================================================
+\section{Low-Cost Open Hardware and Multi-AI Integration}
+\label{sec:hardware}
+% ==================================================================
+
+\subsection{Platform Survey}
+
+Low-cost open hardware makes self-hosted traffic analysis accessible beyond a single
+workstation. Alongside \ident{x86\_64} Linux hosts such as \ident{hp.kleynenberg.net}
+(Fedora~45), open-source builders can deploy capture forwarders, local sensors, or
+physical indicators on Raspberry Pi, Arduino, ESP32, Orange Pi, Banana Pi, BeagleBone, and
+LattePanda. Table~\ref{tab:hardware} summarizes typical roles each platform class can play
+in a deployment of the analyzer's architecture.
+
+\begin{table}[htbp]
+\centering
+\caption{Low-cost open hardware platforms and typical roles in a local traffic-analysis
+deployment.}
+\label{tab:hardware}
+\footnotesize
+\begin{tabular}{@{}l p{9.0cm}@{}}
+\toprule
+\textbf{Platform} & \textbf{Typical role} \\
+\midrule
+\ident{x86\_64} Linux host & Primary analyzer host (Fedora~45 on \ident{hp.kleynenberg.net}); monitor capture, lane rendering, event interpretation \\
+Raspberry Pi & Compact always-on capture forwarder or MQTT-connected indicator node \\
+Arduino & Physical indicators and relay actuation driven by local event streams \\
+ESP32 & Low-power wireless sensor/indicator nodes reacting to MQTT state \\
+Orange Pi & Alternative single-board capture or automation nodes \\
+Banana Pi & Alternative single-board capture or automation nodes \\
+BeagleBone & Open single-board platform for local automation daemons \\
+LattePanda & x86-compatible single-board option for fuller local stacks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The division of labor follows the integration design of Section~\ref{sec:integration}:
+monitor capture, lane classification, entropy computation, and web rendering stay on the
+primary \ident{x86\_64} host, while low-cost boards act as forwarders, sensors, and
+indicators---keeping full functionality on one auditable machine while physical outputs
+live wherever they are useful.
+
+\subsection{Multi-Agent Routing Without Payload Export}
+
+To connect local event streams with AI assistants---including Gemini, ChatGPT, Claude,
+Microsoft Copilot, and Lumo (Proton)---without exporting raw packet payloads or personal
+identifiers, the analyzer can expose structured event summaries via the Model Context
+Protocol (MCP), reinforced by two additional mechanisms. They are complementary rather
+than redundant: MCP serves \emph{query-driven} agents that pull bounded summaries on
+demand; SSE/webhooks serve \emph{push-driven} automation that reacts the moment an anomaly
+rule fires; and MQTT serves \emph{local hardware} speaking the de facto IoT messaging
+standard (Figure~\ref{fig:integration}).
+
+% ==================================================================
+\section{Multi-Agent Integration: MCP, SSE/Webhooks, and MQTT}
+\label{sec:integration}
+% ==================================================================
+
+\subsection{Design Principle: Export Events, Never Payloads}
+
+All three mechanisms share one principle: only \emph{structured event summaries} leave
+the analyzer---recent event lists, lane counts, burst durations, entropy summaries, and
+heuristic anomaly flags, the same material the web interface renders for human
+review---and raw capture never does. No packet payloads, byte dumps, personal identifiers,
+or decrypted content reach any external consumer, preserving the boundary of
+Section~\ref{sec:intro-scope}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  core/.style={draw=accent, rounded corners=3pt, text width=38mm, align=center,
+               font=\tiny, inner sep=4pt, minimum height=16mm},
+  mech/.style={draw=framegray, rounded corners=2pt, text width=36mm, align=center,
+               font=\tiny, inner sep=3.5pt, minimum height=11mm},
+  cons/.style={draw=framegray, rounded corners=2pt, text width=35mm, align=center,
+               font=\tiny, inner sep=3.5pt, minimum height=11mm},
+  arr/.style={-{Latex[length=2.2mm]}, draw=framegray}
+]
+  \node[core] (an) {\textbf{Analyzer}\\\ident{graphical\_network\_analyser.py}\\event interpreter\\(raw capture stays local)};
+  \node[mech, right=9mm of an] (mcp) {\textbf{MCP server}\\bounded read-only tools\\and resources};
+  \node[mech, below=6mm of mcp] (sse) {\textbf{SSE / webhook dispatcher}\\JSON events over loopback\\or HTTPS};
+  \node[mech, below=6mm of sse] (mqtt) {\textbf{MQTT topic bridge}\\compact JSON state/anomaly\\messages};
+
+  \node[cons, right=9mm of mcp] (ai) {AI assistants\\Gemini, ChatGPT, Claude,\\Microsoft Copilot, Lumo (Proton)};
+  \node[cons, right=9mm of sse] (auto) {Incident log /\\local automation workflow};
+  \node[cons, right=9mm of mqtt] (hw) {Local broker (Mosquitto)\\indicators, relays,\\logging daemons};
+
+  \draw[arr] (an.east) -- ++(6mm,0) |- (mcp.west);
+  \draw[arr] ($(an.east)+(6mm,0)$) |- (sse.west);
+  \draw[arr] ($(an.east)+(6mm,0)$) |- (mqtt.west);
+  \draw[arr] (mcp) -- (ai);
+  \draw[arr] (sse) -- (auto);
+  \draw[arr] (mqtt) -- (hw);
+\end{tikzpicture}
+\caption{Multi-agent routing. The analyzer exposes bounded event summaries through three
+mechanisms---MCP for query-driven AI assistants, SSE/webhooks for push-driven local
+automation, and MQTT for local hardware---while raw packet capture remains local.}
+\label{fig:integration}
+\end{figure}
+
+\subsection{Mechanism 1: Model Context Protocol (MCP) Server}
+
+\textbf{Model Context Protocol (MCP) Server}: Exposes bounded, read-only tools and
+resources (such as recent event lists, lane counts, burst durations, entropy summaries,
+and heuristic anomaly flags) so external AI assistants can reason over structured network
+telemetry while raw capture stays local. The MCP specification [17] defines the tool and resource primitives used here: each
+exposed tool is read-only, returns only the summary types listed above, and carries no
+payload bytes, so query-driven assistants can reason over events without ever receiving a
+packet.
+
+\subsection{Mechanism 2: SSE / Local Webhook Dispatcher}
+
+\textbf{Server-Sent Events (SSE) / Local Webhook Dispatcher}: Consumes the analyzer's live
+Server-Sent Events (\ident{SSE}) stream and posts JSON event payloads over local loopback
+or HTTPS to an incident log or local automation workflow when a heuristic anomaly rule
+fires. This is the push path: where MCP waits to be asked, the dispatcher acts the moment an
+anomaly rule transitions. The SSE transport is the browser-native event stream mechanism
+[14], and the dispatcher re-uses the same JSON event payloads the web interface renders,
+so the incident log and the human-facing log never diverge in content.
+
+\subsection{Mechanism 3: MQTT Topic Bridge}
+
+\textbf{MQTT Topic Bridge}: Publishes compact JSON state and anomaly messages to a local
+MQTT broker (such as Mosquitto) so local hardware indicators, relays, or logging daemons
+react without cloud reliance. MQTT~5.0 [18] provides the publish/subscribe semantics, and Eclipse Mosquitto [19] is
+the reference local broker. This path closes the loop with the open hardware of
+Section~\ref{sec:hardware}: an ESP32 indicator lights an LED on the anomaly topic, an
+Arduino-driven relay actuates on a state message, and a Raspberry Pi logging daemon
+archives what the incident log receives.
+
+\subsection{Mechanism Comparison}
+
+Table~\ref{tab:integration} compares the three mechanisms along the axes that matter for
+deployment decisions.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of the three external integration mechanisms.}
+\label{tab:integration}
+\footnotesize
+\begin{tabular}{@{}p{2.8cm} p{3.0cm} p{3.6cm} p{3.8cm}@{}}
+\toprule
+\textbf{Mechanism} & \textbf{Direction} & \textbf{Transport} & \textbf{Consumers} \\
+\midrule
+MCP server & Pull (query-driven) & Bounded read-only tools and resources &
+AI assistants: Gemini, ChatGPT, Claude, Microsoft Copilot, Lumo (Proton) \\
+SSE / webhook & Push (rule-fired) & \ident{SSE} stream; JSON over loopback or HTTPS &
+Incident log, local automation workflow \\
+MQTT bridge & Publish (state/anomaly) & Compact JSON to local MQTT broker (Mosquitto) &
+Local hardware indicators, relays, logging daemons \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Together the three mechanisms implement the multi-agent routing named in the title:
+bounded event summaries reach every class of consumer---remote AI reasoning, local
+automation, physical hardware---while raw capture stays on \ident{hp.kleynenberg.net}.
+
+% ==================================================================
+\section{Discussion and Limitations}
+% ==================================================================
+
+\subsection{What the Thresholds Do and Do Not Guarantee}
+
+Fixed thresholds on a shared 2.4~GHz channel face both false positives (background
+traffic crossing a video-shaped signature) and false negatives (a real event outside
+calibrated bounds). The deduction layer's determinism guarantees internal consistency---the
+same window always maps to the same class---not correctness in the world. The
+\unmeasured{} boundary of Section~\ref{sec:empirical} is the concrete instance, and
+structured multi-run trials are the identified path to closing that gap.
+
+\subsection{Scope Conditions}
+
+Three scope conditions bound every result. First, all observations concern a single
+target device (\ident{192.168.178.172}) on a single channel (\ident{wlp3s0}, channel~1)
+of a single network (\ident{192.168.178.0/24}); transfer elsewhere requires recalibration
+of lane assignment and burst delimiters. Second, all inferences rest on encrypted-frame
+metadata only; no payload was decrypted, and identity claims are refused categorically
+(Table~\ref{tab:claims}). Third, the market survey describes the Dutch market as
+observed, including the Netatmo exception and its Omajin line; plan structures change and
+must be re-verified per brand at decision time.
+
+\subsection{The Entropy Boundary}
+
+The entropy pipeline measures the byte distribution of opaque frames, with readings near
+the $8.0\,\text{bits/byte}$ ceiling for compressed and encrypted payloads (peak $7.91$
+during live viewing). Entropy shifts track scene statistics during active viewing but can
+never recover what changed in the scene; the honest use of $H$ is as one coordinate among
+several---lane, length, timing, entropy---never a standalone detector.
+
+% ==================================================================
+\section{Conclusion}
+% ==================================================================
+
+This article presented a passive 802.11 monitor-mode analyzer that demultiplexes
+encrypted camera telemetry into four non-interleaved lanes---\stream{STREAM A: TLS/CTRL},
+\stream{STREAM B: VIDEO BURST [1420B]}, \stream{STREAM C: AUDIO/UDP [VBR]}, and
+\stream{STREAM D: STUN/RTCP}---and classifies channel activity into five canonical event
+classes without decrypting a payload or claiming any identity. Its design keeps three
+reasoning modes in deliberate asymmetry: deterministic deduction for internal consistency,
+controlled-trial induction for grounding rules in physical reality, and acknowledged
+heuristics for bridging noise to timely local alerts.
+
+Empirically, controlled observations on \ident{192.168.178.172} linked monitor-mode
+captures on \ident{wlp3s0} (channel~1) to app actions and room changes---including a
+$16.23\,\text{s}$, $713$-packet, $641.5\,\text{KB}$ live-view capture at peak entropy
+$7.91$---while explicitly preserving \unmeasured{} boundaries. Against the
+subscription-gated cloud plans of twenty consumer camera brands on the Dutch market, the
+local approach trades pixel-level recognition---which it honestly cannot claim---for zero
+recurring fees, full local data ownership, low latency, and operator-controlled rules.
+Low-cost open hardware extends the deployment beyond one workstation, and the
+three-mechanism multi-agent design routes bounded event summaries outward while raw
+capture stays local.
+
+The boundary is the contribution. Encryption genuinely conceals content and identity,
+and this article never pretends otherwise; it demonstrates that what remains---frame
+lengths, burst pacing, inter-arrival intervals, and byte-level entropy---still powers a
+practical, honest, locally sovereign instrument for understanding one's own network.
+
+% ==================================================================
+% References
+% ==================================================================
+\newpage
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\small
+\setlist[enumerate,1]{leftmargin=2.2em, itemsep=4pt, parsep=0pt}
+
+\subsection*{Information Theory and Foundations}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \item \label{ref:shannon}
+  C.~E. Shannon, ``A Mathematical Theory of Communication,'' \emph{Bell System Technical
+  Journal}, vol.~27, no.~3, pp.~379--423, July 1948, and vol.~27, no.~4, pp.~623--656,
+  October 1948. doi: \texttt{10.1002/j.1538-7305.1948.tb01338.x} and
+  \texttt{10.1002/j.1538-7305.1948.tb00917.x}.
+  The foundational definition of Shannon entropy used in Equation~\eqref{eq:entropy}.
+\end{enumerate}
+
+\subsection*{IETF Request-for-Comment Standards}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \setcounter{enumi}{1}
+  \item E.~Rescorla, ``The Transport Layer Security (TLS) Protocol Version 1.3,'' IETF
+  RFC~8446, August 2018. \url{https://www.rfc-editor.org/info/rfc8446/}.
+  Basis of the encrypted control and session signaling carried on \stream{STREAM A: TLS/CTRL}.
+  \item M.~Petit-Huguenin, G.~Salgueiro, J.~Rosenberg, D.~Wing, and R.~Mahy, ``Session
+  Traversal Utilities for NAT (STUN),'' IETF RFC~8489, February 2020.
+  \url{https://www.rfc-editor.org/info/rfc8489/}.
+  Defines the NAT-binding exchanges observed as \event{STUN\_RTCP\_NAT\_BINDING}.
+  \item H.~Schulzrinne, S.~Casner, R.~Frederick, and V.~Jacobson, ``RTP: A Transport
+  Protocol for Real-Time Applications'' (defining RTP/RTCP), IETF RFC~3550, July 2003.
+  \url{https://www.rfc-editor.org/info/rfc3550/}.
+  Real-time transport and control framework behind the \stream{STREAM D: STUN/RTCP} lane.
+  \item J.~Postel, ``User Datagram Protocol,'' IETF RFC~768, August 1980.
+  \url{https://www.rfc-editor.org/info/rfc768/}.
+  Transport for Tuya presence beacons (ports \ident{6666}/\ident{6667}/\ident{7000}) and
+  \stream{STREAM C: AUDIO/UDP [VBR]}.
+  \item J.~Postel, ``Transmission Control Protocol,'' IETF RFC~793, September 1981.
+  \url{https://www.rfc-editor.org/info/rfc793/}.
+  Transport for the \ident{localKey}-protected Tuya command channel on port \ident{6668}.
+  \item Y.~Rekhter, B.~Moskowitz, D.~Karrenberg, G.~J.~de Groot, and E.~Lear, ``Address
+  Allocation for Private Internets,'' IETF RFC~1918, February 1996.
+  \url{https://www.rfc-editor.org/info/rfc1918/}.
+  Defines the private address space to which \ident{192.168.178.0/24} belongs.
+\end{enumerate}
+
+\subsection*{IEEE and Wireless Standards}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \setcounter{enumi}{7}
+  \item IEEE Computer Society, ``IEEE Standard for Information
+  Technology---Telecommunications and Information Exchange Between Systems Local and
+  Metropolitan Area Networks---Specific Requirements---Part 11: Wireless LAN Medium Access
+  Control (MAC) and Physical Layer (PHY) Specifications,'' IEEE Std 802.11.
+  \url{https://standards.ieee.org/ieee/802.11/}.
+  The standard governing the 802.11 monitor-mode frames observed on \ident{wlp3s0}.
+\end{enumerate}
+
+\subsection*{Linux, Capture Tooling, and Platform Documentation}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \setcounter{enumi}{8}
+  \item Linux Kernel Documentation, ``\ident{cfg80211} and \ident{mac80211} Wireless
+  Subsystem.'' \url{https://www.kernel.org/doc/html/latest/driver-api/80211/}.
+  Wireless subsystem implementing monitor-mode capture on Linux.
+  \item Fedora Project, ``Fedora Linux 45 Documentation.''
+  \url{https://docs.fedoraproject.org/en-US/fedora/f45/}.
+  Operating system of the analyzer host \ident{hp.kleynenberg.net}.
+  \item The \ident{tcpdump} and \ident{libpcap} Authors, ``\ident{tcpdump} /
+  \ident{libpcap} Packet Capture Documentation.'' \url{https://www.tcpdump.org/}.
+  Packet-capture foundations for passive frame collection.
+  \item Python Software Foundation, ``Python 3 Standard Library Documentation.''
+  \url{https://docs.python.org/3/library/}.
+  Implementation language of \ident{graphical\_network\_analyser.py}.
+  \item \ident{mitmproxy} Project, ``\ident{mitmproxy} Documentation.''
+  \url{https://docs.mitmproxy.org/}.
+  Local HTTP/HTTPS proxy deployed at \ident{192.168.178.60:8080}.
+\end{enumerate}
+
+\subsection*{Web Platform Interfaces}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \setcounter{enumi}{13}
+  \item \label{ref:sse}
+  MDN Web Docs, ``Server-Sent Events Using EventSource.''
+  \url{https://developer.mozilla.org/en-US/docs/Web/API/Server-sent\_events/Using\_server-sent\_events}.
+  Transport of the analyzer's live \ident{SSE} stream consumed by the webhook dispatcher.
+  \item MDN Web Docs, ``Web Audio API.''
+  \url{https://developer.mozilla.org/en-US/docs/Web/API/Web\_Audio\_API}.
+  Basis of the per-channel audio sonification toggles.
+  \item MDN Web Docs, ``Progressive Web Apps (PWA).''
+  \url{https://developer.mozilla.org/en-US/docs/Web/Progressive\_web\_apps}.
+  Web-application delivery model for the analyzer's browser interface.
+\end{enumerate}
+
+\subsection*{IoT Integration and Open Hardware}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \setcounter{enumi}{16}
+  \item \label{ref:mcp}
+  Model Context Protocol Contributors, ``Model Context Protocol Specification
+  (2026-07-28).'' \url{https://modelcontextprotocol.io/specification/2026-07-28/basic}.
+  Specification of the read-only tools and resources exposed by the analyzer's MCP server.
+  \item \label{ref:mqtt}
+  OASIS Standard, ``MQTT Version 5.0.''
+  \url{https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html}.
+  Publish/subscribe semantics used by the analyzer's MQTT topic bridge.
+  \item \label{ref:mosquitto}
+  Eclipse Mosquitto Project, ``Eclipse Mosquitto: An Open Source MQTT Broker.''
+  \url{https://mosquitto.org/}.
+  Reference local broker for the MQTT topic bridge.
+  \item Raspberry Pi Foundation, ``Raspberry Pi Documentation.''
+  \url{https://www.raspberrypi.com/documentation/}.
+  Single-board platform for capture forwarders and indicator nodes.
+  \item Espressif Systems, ``ESP32 Series Datasheet and Documentation.''
+  \url{https://docs.espressif.com/projects/esp-idf/en/latest/esp32/}.
+  Low-power sensor and indicator nodes reacting to MQTT state.
+  \item Arduino Documentation, ``Arduino Hardware and Reference Documentation.''
+  \url{https://docs.arduino.cc/}.
+  Physical indicators and relay actuation driven by local event streams.
+\end{enumerate}
+
+\subsection*{Canonical Paper Resources}
+
+\begin{enumerate}[label={[\arabic*]}]
+  \setcounter{enumi}{22}
+  \item S.~Kleynenberg and Gemini Hydroxy High, ``Demultiplexing Encrypted Camera
+  Telemetry Without Identity Claims: Four-Lane 802.11 Analysis, Open-Edge Hardware, and
+  Multi-Agent Routing'' (this article, LaTeX source).
+  \url{https://steven.kleynenberg.com/papers/demultiplexing_encrypted_camera_telemetry.tex},
+  December 2026.
+  \item S.~Kleynenberg and Gemini Hydroxy High, ``Demultiplexing Encrypted Camera
+  Telemetry Without Identity Claims: Four-Lane 802.11 Analysis, Open-Edge Hardware, and
+  Multi-Agent Routing'' (this article, compiled PDF).
+  \url{https://steven.kleynenberg.com/papers/demultiplexing_encrypted_camera_telemetry.pdf},
+  December 2026.
+\end{enumerate}
+
+\normalsize
+
+\end{document}
