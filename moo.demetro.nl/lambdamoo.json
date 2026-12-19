@@ -1,0 +1,509 @@
+{
+  "rooms": [
+    {
+      "room_id": "#11",
+      "title": "Het gezellige Meetingpoint van het ...",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#1955",
+      "title": "Informatie-balie",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#1935",
+      "title": "Metro-helpdesk",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#5200",
+      "title": "Tram- en busstation Stationsplein",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#16668",
+      "title": "Stationsplein",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#8439",
+      "title": "Damrak",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#1204",
+      "title": "Dam",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#1620",
+      "title": "Fietsenstalling annex stal",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#8446",
+      "title": "Rokin",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#8100",
+      "title": "Het feature-magazijn",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#12171",
+      "title": "een gang",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#7328",
+      "title": "Featuremagazijn [afd. grappen]",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#7562",
+      "title": "Featuremagazijn [afd. info]",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#7339",
+      "title": "Featuremagazijn [afd. communicatie]",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#16555",
+      "title": "Het Metro Fun Cafe",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#9183",
+      "title": "Whaley's rustige pleintje",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#9181",
+      "title": "O.J.C. 't TREF",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#2731",
+      "title": "metro-afkickcentrum",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#10341",
+      "title": "De Vier-Op-Een-Rij kamer",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#16022",
+      "title": "De Galgenkamer",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#680",
+      "title": "De nieuwe hal van metrostation Cent...",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#516",
+      "title": "Metro-kiosk",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#20795",
+      "title": "De Haven",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#2081",
+      "title": "de skatebaan",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    },
+    {
+      "room_id": "#20714",
+      "title": "Zeilboot HIP",
+      "description": null,
+      "fingerprint": null,
+      "photo_url": null,
+      "fully_explored": 0
+    }
+  ],
+  "exits": [
+    {
+      "exit_id": "#2016",
+      "from_room_id": "#11",
+      "to_room_id": "#1955",
+      "direction_name": "Informatiebalie",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#2015",
+      "from_room_id": "#1955",
+      "to_room_id": "#11",
+      "direction_name": "hal van het Centraal Station",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#962",
+      "from_room_id": "#11",
+      "to_room_id": "#1935",
+      "direction_name": "helpdesk",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#2507",
+      "from_room_id": "#1935",
+      "to_room_id": "#11",
+      "direction_name": "hal van het Centraal Station",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#5276",
+      "from_room_id": "#11",
+      "to_room_id": "#5200",
+      "direction_name": "tram",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#17591",
+      "from_room_id": "#5200",
+      "to_room_id": "#16668",
+      "direction_name": "oost",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#6605",
+      "from_room_id": "#16668",
+      "to_room_id": "#8439",
+      "direction_name": "d",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#10200",
+      "from_room_id": "#8439",
+      "to_room_id": "#1204",
+      "direction_name": "d",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#1928",
+      "from_room_id": "#1204",
+      "to_room_id": "#1620",
+      "direction_name": "1",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#1197",
+      "from_room_id": "#1620",
+      "to_room_id": "#1204",
+      "direction_name": "dam",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#8447",
+      "from_room_id": "#1204",
+      "to_room_id": "#8446",
+      "direction_name": "r",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#8448",
+      "from_room_id": "#8446",
+      "to_room_id": "#1204",
+      "direction_name": "d",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#10348",
+      "from_room_id": "#1204",
+      "to_room_id": "#8439",
+      "direction_name": "d",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#16328",
+      "from_room_id": "#8439",
+      "to_room_id": "#8100",
+      "direction_name": "feature magazijn",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#12175",
+      "from_room_id": "#8100",
+      "to_room_id": "#12171",
+      "direction_name": "roltrap",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#12177",
+      "from_room_id": "#12171",
+      "to_room_id": "#8100",
+      "direction_name": "roltrap",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#7885",
+      "from_room_id": "#8100",
+      "to_room_id": "#7328",
+      "direction_name": "g",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#7522",
+      "from_room_id": "#7328",
+      "to_room_id": "#8100",
+      "direction_name": "f",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#7469",
+      "from_room_id": "#8100",
+      "to_room_id": "#7562",
+      "direction_name": "info",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#7742",
+      "from_room_id": "#7562",
+      "to_room_id": "#8100",
+      "direction_name": "f",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#7744",
+      "from_room_id": "#8100",
+      "to_room_id": "#7339",
+      "direction_name": "com",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#7642",
+      "from_room_id": "#7339",
+      "to_room_id": "#8100",
+      "direction_name": "f",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#16329",
+      "from_room_id": "#8100",
+      "to_room_id": "#8439",
+      "direction_name": "d",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#18337",
+      "from_room_id": "#8439",
+      "to_room_id": "#16555",
+      "direction_name": "metro-fun-cafe",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#8742",
+      "from_room_id": "#16555",
+      "to_room_id": "#9183",
+      "direction_name": "u",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#8620",
+      "from_room_id": "#9183",
+      "to_room_id": "#9181",
+      "direction_name": "1",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#8618",
+      "from_room_id": "#9181",
+      "to_room_id": "#9183",
+      "direction_name": "p",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#2755",
+      "from_room_id": "#9183",
+      "to_room_id": "#2731",
+      "direction_name": "2",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#4647",
+      "from_room_id": "#2731",
+      "to_room_id": "#9183",
+      "direction_name": "p",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#13057",
+      "from_room_id": "#9183",
+      "to_room_id": "#16555",
+      "direction_name": "3",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#10365",
+      "from_room_id": "#16555",
+      "to_room_id": "#10341",
+      "direction_name": "v",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#10442",
+      "from_room_id": "#10341",
+      "to_room_id": "#16555",
+      "direction_name": "c",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#7780",
+      "from_room_id": "#16555",
+      "to_room_id": "#16022",
+      "direction_name": "g",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#11192",
+      "from_room_id": "#11",
+      "to_room_id": "#680",
+      "direction_name": "t",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#10542",
+      "from_room_id": "#680",
+      "to_room_id": "#11",
+      "direction_name": "s",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#14372",
+      "from_room_id": "#11",
+      "to_room_id": "#516",
+      "direction_name": "kiosk",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#4760",
+      "from_room_id": "#516",
+      "to_room_id": "#11",
+      "direction_name": "stationshal",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#17257",
+      "from_room_id": "#11",
+      "to_room_id": "#20795",
+      "direction_name": "haven",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#12350",
+      "from_room_id": "#20795",
+      "to_room_id": "#2081",
+      "direction_name": "s",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#2612",
+      "from_room_id": "#2081",
+      "to_room_id": "#20795",
+      "direction_name": "h",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#14684",
+      "from_room_id": "#20795",
+      "to_room_id": "#20714",
+      "direction_name": "loopplank",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#1661",
+      "from_room_id": "#20714",
+      "to_room_id": "#20795",
+      "direction_name": "loopplank",
+      "command_alias": null
+    },
+    {
+      "exit_id": "#22741",
+      "from_room_id": "#11",
+      "to_room_id": "#16668",
+      "direction_name": "s",
+      "command_alias": null
+    }
+  ],
+  "items": [],
+  "entities": []
+}

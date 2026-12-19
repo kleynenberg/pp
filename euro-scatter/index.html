@@ -1,0 +1,178 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Four-Dimensional Scatter Plot - demo #1</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2c3e50">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon.svg">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100vh; margin: 0; padding: 8px; overflow-x: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f9fa; color: #333; display: flex; flex-direction: column; gap: 6px; }
+        header { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; flex-wrap: wrap; gap: 5px; }
+        .header-titles { display: flex; flex-direction: column; gap: 2px; }
+        h1 { font-size: 1.1rem; margin: 0; color: #2c3e50; }
+        .subtitle { font-size: 0.7rem; color: #666; font-style: italic; }
+        .subtitle a { color: #2980b9; text-decoration: none; }
+        .subtitle a:hover { text-decoration: underline; }
+        .header-right { display: flex; gap: 8px; align-items: center; }
+        #toast { background: #27ae60; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; opacity: 0; transition: opacity 0.5s; }
+        .controls-panel { background: white; padding: 8px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; align-items: center; flex-shrink: 0; }
+        .control-group { display: flex; flex-direction: column; gap: 2px; }
+        label { font-size: 0.7rem; font-weight: bold; color: #555; }
+        select, button, input { padding: 6px; border-radius: 4px; border: 1px solid #ccc; font-size: 12px; }
+        button { background: #2c3e50; color: white; cursor: pointer; border: none; font-weight: bold; }
+        button:hover { background: #1a252f; }
+        #chart-wrapper { display: flex; gap: 8px; flex: 1; min-height: 280px; }
+        #chart-container { background: white; border-radius: 6px; padding: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); flex: 3; display: flex; flex-direction: column; min-width: 0; position: relative; overflow: hidden; }
+        #info-panel { background: white; border-radius: 6px; padding: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); flex: 1; min-width: 180px; font-size: 0.8rem; overflow-y: auto; max-height: 100%; }
+        #info-panel h3 { margin-top: 0; margin-bottom: 6px; color: #2c3e50; border-bottom: 2px solid #f1f1f1; padding-bottom: 4px; font-size: 0.9rem; }
+        svg { width: 100%; height: 100%; display: block; }
+        .tooltip { position: absolute; background: rgba(0,0,0,0.85); color: white; padding: 5px 8px; border-radius: 4px; pointer-events: none; opacity: 0; font-size: 10px; z-index: 10; transition: opacity 0.1s; }
+        .trail { fill: none; stroke-width: 2; opacity: 0.4; }
+        .region-filters { display: flex; gap: 8px; flex-wrap: wrap; grid-column: 1 / -1; font-size: 0.75rem; align-items: center; border-top: 1px solid #eee; padding-top: 6px; }
+        .slider-section { background: white; border-radius: 6px; padding: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); flex-shrink: 0; }
+        .slider-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        .legend { display: flex; gap: 12px; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 4px; }
+        .legend-color { width: 10px; height: 10px; border-radius: 50%; }
+        .axis-label { font-size: 10px; fill: #666; font-weight: bold; }
+        .grid line { stroke: #e5e5e5; stroke-opacity: 0.7; shape-rendering: crispEdges; }
+        .grid path { stroke-width: 0; }
+
+        /* Modal Pop-up Styling */
+        #modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
+        #modal-box { background: white; padding: 20px; border-radius: 8px; width: 450px; max-width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-align: center; }
+        #modal-box h2 { margin-top: 0; color: #2c3e50; font-size: 1.2rem; }
+        #modal-box p { font-size: 0.85rem; color: #555; line-height: 1.4; text-align: left; margin-bottom: 15px; }
+        #modal-box a { color: #2980b9; text-decoration: none; font-weight: bold; }
+        #modal-box a:hover { text-decoration: underline; }
+        #modal-close-btn { background: #2c3e50; color: white; border: none; padding: 8px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        #modal-close-btn:hover { background: #1a252f; }
+
+        /* Responsieve Media Query voor Mobiel (< 768px) */
+        @media (max-width: 768px) {
+            html, body { height: auto; overflow-y: auto; }
+            #chart-wrapper { flex-direction: column; height: auto; }
+            #chart-container { min-height: 320px; width: 100%; }
+            #info-panel { min-width: 100%; max-height: 200px; }
+            .controls-panel { grid-template-columns: 1fr 1fr; }
+            .region-filters { flex-direction: column; align-items: flex-start; gap: 4px; }
+            .region-filters > span { margin-left: 0 !important; width: 100%; justify-content: space-between; flex-wrap: wrap; }
+            h1 { font-size: 1rem; }
+            .subtitle { font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="modal-overlay">
+        <div id="modal-box">
+            <h2>About this Demo</h2>
+            <p>
+                This demonstration is prepared for <strong>Huub Rutten</strong> specifically for the <strong>Eurostars</strong> and <strong>WSF</strong> projects.<br><br>
+                Created by <a href="https://kleynenberg.com" target="_blank">Steven Kleynenberg</a> with the assistance of Google Gemini.<br><br>
+                © 2026 <strong>Kleynenberg Publishers</strong>. All rights reserved. Proprietary software and visualization structure.
+            </p>
+            <button id="modal-close-btn">Start Explorer</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-titles">
+            <h1>Four-Dimensional Scatter Plot - demo #1</h1>
+            <span class="subtitle">Demonstration for Huub Rutten / Eurostars / WSF. Developed by <a href="https://kleynenberg.com" target="_blank">Steven Kleynenberg</a> & Google Gemini. © 2026 Kleynenberg Publishers.</span>
+        </div>
+        <div class="header-right">
+            <div id="toast">Session restored</div>
+            <span id="year-display" style="font-size: 1.3rem; font-weight: bold; color: #e74c3c;">1950</span>
+        </div>
+    </header>
+
+    <div class="controls-panel">
+        <div class="control-group">
+            <label>X-Axis Metric</label>
+            <select id="x-axis"></select>
+        </div>
+        <div class="control-group">
+            <label>Y-Axis Metric</label>
+            <select id="y-axis"></select>
+        </div>
+        <div class="control-group">
+            <label>Bubble Size</label>
+            <select id="size-axis"></select>
+        </div>
+        <div class="control-group">
+            <label>Axis Scaling (Anti-shock)</label>
+            <select id="axis-scaling-mode">
+                <option value="fixed-zero">Shockfree (Fixed: 0 - Max)</option>
+                <option value="fixed-min">Shockfree (Fixed: Min - Max)</option>
+                <option value="dynamic">Dynamic (Moving per year)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>Search Country</label>
+            <input type="text" id="search-country" placeholder="E.g. Netherlands...">
+        </div>
+        <div class="control-group">
+            <label>Speed / Year</label>
+            <div style="display: flex; gap: 4px;">
+                <button id="run-btn" style="flex: 2;">Run</button>
+                <input type="number" id="year-input" min="1950" max="2026" value="1950" style="flex: 1; width: 55px;">
+            </div>
+        </div>
+
+        <div class="region-filters">
+            <strong>Regions:</strong>
+            <label><input type="checkbox" class="reg-filter" value="Europe" checked> Europe</label>
+            <label><input type="checkbox" class="reg-filter" value="Asia" checked> Asia</label>
+            <label><input type="checkbox" class="reg-filter" value="Americas" checked> Americas</label>
+            <label><input type="checkbox" class="reg-filter" value="Africa" checked> Africa</label>
+            <span style="margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <label><input type="checkbox" id="toggle-gridlines" checked> Gridlines</label>
+                <label><input type="checkbox" id="toggle-trails" checked> Trails</label>
+                <label><input type="checkbox" id="toggle-labels"> Labels</label>
+                <label><input type="checkbox" id="toggle-log-x"> Log X</label>
+                <label><input type="checkbox" id="toggle-log-y"> Log Y</label>
+                <select id="speed-select" style="padding: 2px 4px; font-size: 11px;">
+                    <option value="200">0.5x</option>
+                    <option value="100" selected>1x</option>
+                    <option value="50">2x</option>
+                </select>
+            </span>
+        </div>
+    </div>
+
+    <div id="chart-wrapper">
+        <div id="chart-container"></div>
+        <div id="info-panel">
+            <h3>Country Inspection</h3>
+            <div id="info-content">Click a bubble or search a country to view details.</div>
+        </div>
+    </div>
+
+    <div class="slider-section">
+        <div class="slider-controls">
+            <input type="range" id="year-slider" min="1950" max="2026" value="1950" step="1" style="flex-grow: 1;">
+        </div>
+        <div class="legend" id="chart-legend"></div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('modal-close-btn').addEventListener('click', function() {
+            document.getElementById('modal-overlay').style.display = 'none';
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => console.log("Service Worker registered."));
+        }
+    </script>
+</body>
+</html>

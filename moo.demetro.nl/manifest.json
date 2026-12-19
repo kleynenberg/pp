@@ -1,0 +1,15 @@
+{
+  "name": "MetroMoo PWA",
+  "short_name": "MetroMoo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ececec",
+  "theme_color": "#007aff",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

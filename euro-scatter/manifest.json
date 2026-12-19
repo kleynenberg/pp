@@ -1,0 +1,16 @@
+{
+  "name": "Four-Dimensional Scatter Plot - demo #1",
+  "short_name": "4D Scatter-Plot",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2c3e50",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

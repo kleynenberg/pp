@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>moo.demetro.nl - Standalone PWA</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23007aff'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>M</text></svg>">
+    <style>
+        :root {
+            --mac-bg: #ececec;
+            --mac-window-bg: #f6f6f6;
+            --mac-border: #d1d1d1;
+            --mac-border-dark: #b5b5b5;
+            --mac-text: #1e1e1e;
+            --mac-text-secondary: #6e6e6e;
+            --mac-accent: #007aff;
+            --mac-accent-hover: #0062cc;
+            --mac-red: #ff5f56;
+            --mac-yellow: #ffbd2e;
+            --mac-green: #27c93f;
+            --mac-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --mac-toolbar-bg: linear-gradient(to bottom, #f8f8f8, #e8e8e8);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html { width: 100%; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; background: var(--mac-bg); color: var(--mac-text); overflow: hidden; display: flex; flex-direction: column; font-size: 12px; }
+
+        .top-banner { background: #ff9500; color: white; padding: 8px 16px; text-align: center; font-weight: 600; font-size: 12px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-shrink: 0; z-index: 2000; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+        .top-banner a { color: white; background: rgba(0,0,0,0.25); padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 11px; }
+        .top-banner a:hover { background: rgba(0,0,0,0.4); }
+
+        .master-container { width: 100vw; height: calc(100vh - 33px); background: var(--mac-window-bg); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--mac-border); }
+
+        .titlebar { background: var(--mac-toolbar-bg); border-bottom: 1px solid var(--mac-border); display: flex; align-items: center; padding: 0 12px; height: 42px; user-select: none; flex-shrink: 0; z-index: 1000; position: relative; }
+        .traffic-lights { display: flex; gap: 8px; align-items: center; margin-right: 16px; }
+        .traffic-dot { width: 12px; height: 12px; border-radius: 50%; border: 0.5px solid rgba(0,0,0,0.15); display: inline-block; }
+        .dot-red { background-color: var(--mac-red); }
+        .dot-yellow { background-color: var(--mac-yellow); }
+        .dot-green { background-color: var(--mac-green); }
+
+        .window-title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 600; font-size: 12px; color: var(--mac-text-secondary); pointer-events: none; }
+        .menu-stat { font-weight: 600; color: var(--mac-accent); padding: 3px 8px; background: white; border-radius: 5px; border: 1px solid var(--mac-border); font-size: 11px; }
+
+        .workspace { display: flex; flex-direction: column; flex: 1; overflow: hidden; position: relative; padding: 10px; gap: 10px; background: var(--mac-window-bg); width: 100%; height: calc(100vh - 75px); }
+        .split-top { display: flex; flex: 70; gap: 10px; min-height: 0; width: 100%; }
+        .split-bottom { display: flex; flex: 30; min-height: 0; width: 100%; }
+
+        .window { background: white; border: 1px solid var(--mac-border); display: flex; flex-direction: column; overflow: hidden; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-radius: 8px; }
+        .window-header { background: #f0f0f0; padding: 8px 12px; font-size: 11px; font-weight: 600; color: var(--mac-text); border-bottom: 1px solid var(--mac-border); display: flex; justify-content: space-between; align-items: center; user-select: none; }
+        .window-content { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; min-height: 0; position: relative; background: #ffffff; }
+
+        #stream-box { font-size: 11px; white-space: pre-wrap; word-break: break-all; line-height: 1.4; color: var(--mac-text); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        #tech-box { font-size: 10px; white-space: pre-wrap; color: var(--mac-text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; line-height: 1.4; }
+
+        .input-bar { display: flex; background: #f8f8f8; padding: 8px; border-top: 1px solid var(--mac-border); gap: 8px; flex-shrink: 0; min-height: 42px; }
+        .input-bar input { flex: 1; background: #fff; border: 1px solid var(--mac-border-dark); color: var(--mac-text); padding: 6px 10px; font-family: inherit; font-size: 11px; border-radius: 6px; outline: none; }
+        .input-bar input:focus { border-color: var(--mac-accent); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2); }
+        .input-bar button { background: var(--mac-accent); color: white; border: none; padding: 6px 14px; font-family: inherit; cursor: pointer; font-size: 11px; font-weight: 600; border-radius: 6px; }
+        .input-bar button:hover { background: var(--mac-accent-hover); }
+
+        .canvas-wrapper { flex: 1; position: relative; width: 100%; height: 100%; background: #ffffff; overflow: hidden; }
+        canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+        canvas:active { cursor: grabbing; }
+
+        .stream-tx { color: #ff3b30; font-weight: 600; }
+        .stream-rx { color: #007aff; }
+
+        #login-modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); z-index: 3000; display: flex; align-items: center; justify-content: center; }
+        .login-card { background: white; padding: 30px; border-radius: 12px; box-shadow: var(--mac-shadow); width: 340px; border: 1px solid var(--mac-border); }
+        .login-card h2 { font-size: 16px; margin-bottom: 15px; color: var(--mac-accent); text-align: center; }
+        .login-field { margin-bottom: 12px; }
+        .login-field label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--mac-text-secondary); }
+        .login-field input { width: 100%; padding: 8px; border: 1px solid var(--mac-border-dark); border-radius: 6px; font-size: 12px; }
+        .login-btn { width: 100%; background: var(--mac-accent); color: white; border: none; padding: 8px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+        .login-btn:hover { background: var(--mac-accent-hover); }
+    </style>
+</head>
+<body>
+    <div id="login-modal">
+        <div class="login-card">
+            <h2>moo.demetro.nl Inloggen</h2>
+            <div class="login-field">
+                <label>Gebruikersnaam</label>
+                <input type="text" id="login-user" value="Reiziger">
+            </div>
+            <div class="login-field">
+                <label>Wachtwoord</label>
+                <input type="password" id="login-pass" placeholder="••••••••">
+            </div>
+            <button class="login-btn" onclick="performLogin()">Verbind met Metro</button>
+        </div>
+    </div>
+
+    <div class="top-banner">
+        <span>Bespreek dit idee mee op r/lambda_moo!</span>
+        <a href="https://www.reddit.com/r/lambda_moo/" target="_blank">Reddit ↗</a>
+    </div>
+
+    <div class="master-container">
+        <div class="titlebar">
+            <div class="traffic-lights">
+                <span class="traffic-dot dot-red"></span>
+                <span class="traffic-dot dot-yellow"></span>
+                <span class="traffic-dot dot-green"></span>
+            </div>
+            <div class="window-title">moo.demetro.nl - PWA Client</div>
+            <div style="display: flex; gap: 8px; align-items: center; margin-left: auto;">
+                <div class="menu-stat" id="stat-room">Room: -</div>
+                <div class="menu-stat" id="stat-nodes">Nodes: 0</div>
+                <div class="menu-stat" id="stat-edges">Edges: 0</div>
+            </div>
+        </div>
+
+        <div class="workspace">
+            <div class="split-top">
+                <div class="window" style="flex: 1 1 50%; width: 50%;">
+                    <div class="window-header"><span>Live MOO Console (Standalone SQLite Engine)</span></div>
+                    <div class="window-content" id="stream-box"></div>
+                    <div class="input-bar">
+                        <input type="text" id="cmd-input" placeholder="Typ commando (@where, @exits, @inspect, @who, @go)..." autocomplete="off">
+                        <button id="send-btn" onclick="handleUserCommand()">Verstuur</button>
+                    </div>
+                </div>
+                <div class="window" style="flex: 1 1 50%; width: 50%;">
+                    <div class="window-header"><span id="canvas-title">Interactieve Force-Directed Graaf (Physics Engine)</span></div>
+                    <div class="window-content canvas-wrapper"><canvas id="graph-canvas"></canvas></div>
+                </div>
+            </div>
+            <div class="split-bottom">
+                <div class="window" style="flex: 1 1 100%; width: 100%;">
+                    <div class="window-header"><span>Systeem Logboek & Status</span></div>
+                    <div class="window-content" id="tech-box">PWA initialiseren... lambdamoo.json inladen.\n</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let dbData = {};
+    let currentRoomId = null;
+    let nodes = {}, edges = [];
+    let cameraX = 0, cameraY = 0, zoom = 1.0, isPanning = false, startX = 0, startY = 0, draggedNode = null;
+    let canvas = document.getElementById('graph-canvas');
+    let ctx = canvas.getContext('2d');
+    let currentUser = "Reiziger";
+
+    function resizeCanvas() {
+        const wrapper = canvas.parentElement;
+        canvas.width = wrapper.clientWidth;
+        canvas.height = wrapper.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    setTimeout(resizeCanvas, 100);
+
+    function appendStream(text, isTx = false) {
+        let div = document.createElement('div');
+        div.className = isTx ? 'stream-tx' : 'stream-rx';
+        div.innerText = text;
+        let streamBox = document.getElementById('stream-box');
+        streamBox.appendChild(div);
+        streamBox.scrollTop = streamBox.scrollHeight;
+    }
+
+    function appendTech(text) {
+        let techBox = document.getElementById('tech-box');
+        techBox.innerText += text + "\n";
+        techBox.scrollTop = techBox.scrollHeight;
+    }
+
+    fetch('lambdamoo.json')
+        .then(res => res.json())
+        .then(data => {
+            dbData = data;
+            appendTech("[PWA] lambdamoo.json succesvol geladen. Tabellen: " + Object.keys(data).join(", "));
+            initGraphAndWorld();
+        })
+        .catch(err => {
+            appendTech("[FOUT] Kan lambdamoo.json niet laden: " + err);
+        });
+
+    function performLogin() {
+        currentUser = document.getElementById('login-user').value || "Reiziger";
+        document.getElementById('login-modal').style.display = 'none';
+        appendStream(`Connected to moo.demetro.nl (Gebruiker: ${currentUser})`);
+        appendStream(`> connect ${currentUser}`);
+        appendStream(`Welkom bij moo.demetro.nl, ${currentUser}! Direct verbonden via moderne PWA.`);
+        appendTech(`[AUTH] Ingelogd als ${currentUser}. Lokale SQLite engine actief.`);
+    }
+
+    function initGraphAndWorld() {
+        nodes = {};
+        edges = [];
+
+        let rooms = dbData.rooms || [];
+        let roomExits = dbData.exits || [];
+
+        if (rooms.length > 0) {
+            currentRoomId = String(rooms[0].room_id || rooms[0].id || '#0');
+        }
+
+        rooms.forEach((r, idx) => {
+            let rId = String(r.room_id || r.id || idx);
+            let title = r.title || r.name || `Kamer ${rId}`;
+            let angle = (idx / rooms.length) * 2 * Math.PI;
+            let dist = idx === 0 ? 0 : 150 + Math.random() * 50;
+
+            nodes[rId] = {
+                id: rId,
+                title: title,
+                description: r.description || '',
+                radius: 22,
+                x: Math.cos(angle) * dist,
+                y: Math.sin(angle) * dist,
+                vx: 0, vy: 0,
+                pinned: (idx === 0)
+            };
+        });
+
+        roomExits.forEach(e => {
+            let src = String(e.from_room_id || e.source || '');
+            let tgt = String(e.to_room_id || e.target || '');
+            let name = e.direction_name || e.name || 'exit';
+            if (nodes[src] && nodes[tgt]) {
+                edges.push({ src: src, tgt: tgt, name: name });
+            }
+        });
+
+        updateStats();
+        appendTech(`[GRAAF] ${Object.keys(nodes).length} nodes en ${edges.length} edges geladen.`);
+    }
+
+    function updateStats() {
+        document.getElementById('stat-nodes').innerText = `Nodes: ${Object.keys(nodes).length}`;
+        document.getElementById('stat-edges').innerText = `Edges: ${edges.length}`;
+        document.getElementById('stat-room').innerText = `Room: ${currentRoomId}`;
+    }
+
+    function handleUserCommand() {
+        let input = document.getElementById('cmd-input');
+        let text = input.value.trim();
+        if (!text) return;
+
+        appendStream(`> ${text}`, true);
+        input.value = "";
+
+        let parts = text.split(" ");
+        let cmd = parts[0].toLowerCase();
+        let arg = parts.slice(1).join(" ");
+
+        if (cmd === "@where") {
+            let room = nodes[currentRoomId];
+            appendStream(`Je bevindt je in: ${room ? room.title : currentRoomId} (#${currentRoomId})`);
+            if (room && room.description) appendStream(room.description);
+        } else if (cmd === "@exits") {
+            let exitsFromHere = edges.filter(e => e.src === currentRoomId);
+            if (exitsFromHere.length === 0) {
+                appendStream("Geen exits gevonden vanuit deze kamer.");
+            } else {
+                exitsFromHere.forEach(e => {
+                    let targetNode = nodes[e.tgt];
+                    appendStream(`* ${e.name} -> ${targetNode ? targetNode.title : e.tgt} (${e.tgt})`);
+                });
+            }
+        } else if (cmd === "@who") {
+            appendStream(`Spelers online: ${currentUser} (Reiziger)`);
+        } else if (cmd === "@inspect" || cmd === "@examine") {
+            let target = arg || currentRoomId;
+            let room = nodes[target] || Object.values(nodes).find(n => n.title.toLowerCase().includes(target.toLowerCase()));
+            if (room) {
+                appendStream(`--- Inspectie van [${room.id}] ${room.title} ---`);
+                appendStream(`Beschrijving: ${room.description || 'Geen beschrijving.'}`);
+            } else {
+                appendStream(`Kon object of kamer '${target}' niet vinden.`);
+            }
+        } else if (cmd === "@go" || cmd === "go") {
+            let targetQuery = arg.toLowerCase();
+            let matchingExit = edges.find(e => e.src === currentRoomId && (e.name.toLowerCase() === targetQuery || e.tgt.toLowerCase() === targetQuery));
+            if (matchingExit) {
+                currentRoomId = matchingExit.tgt;
+                let room = nodes[currentRoomId];
+                appendStream(`Je loopt via '${matchingExit.name}' naar ${room ? room.title : currentRoomId}.`);
+                updateStats();
+            } else if (nodes[arg]) {
+                currentRoomId = arg;
+                let room = nodes[currentRoomId];
+                appendStream(`Je springt direct naar ${room.title}.`);
+                updateStats();
+            } else {
+                appendStream(`Kan exit of bestemming '${arg}' niet bereiken vanuit hier.`);
+            }
+        } else {
+            appendStream(`Onbekend commando: ${text}. Probeer @where, @exits, @inspect of @go.`);
+        }
+    }
+
+    document.getElementById('cmd-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleUserCommand();
+    });
+
+    function runPhysics() {
+        let nodeKeys = Object.keys(nodes);
+        let k = Math.sqrt((canvas.width * canvas.height) / (nodeKeys.length || 1));
+
+        for (let i = 0; i < nodeKeys.length; i++) {
+            let n1 = nodes[nodeKeys[i]];
+            if (n1 === draggedNode) continue;
+            for (let j = i + 1; j < nodeKeys.length; j++) {
+                let n2 = nodes[nodeKeys[j]];
+                let dx = n2.x - n1.x;
+                let dy = n2.y - n1.y;
+                let dist = Math.hypot(dx, dy) || 1;
+                let force = (k * k) / dist;
+                let fx = (dx / dist) * force * 0.05;
+                let fy = (dy / dist) * force * 0.05;
+                if (!n1.pinned) { n1.vx -= fx; n1.vy -= fy; }
+                if (!n2.pinned && n2 !== draggedNode) { n2.vx += fx; n2.vy += fy; }
+            }
+        }
+
+        edges.forEach(e => {
+            let n1 = nodes[e.src];
+            let n2 = nodes[e.tgt];
+            if (!n1 || !n2) return;
+            let dx = n2.x - n1.x;
+            let dy = n2.y - n1.y;
+            let dist = Math.hypot(dx, dy) || 1;
+            let force = (dist * dist) / k;
+            let fx = (dx / dist) * force * 0.03;
+            let fy = (dy / dist) * force * 0.03;
+            if (n1 !== draggedNode && !n1.pinned) { n1.vx += fx; n1.vy += fy; }
+            if (n2 !== draggedNode && !n2.pinned) { n2.vx -= fx; n2.vy -= fy; }
+        });
+
+        nodeKeys.forEach(id => {
+            let n = nodes[id];
+            if (n === draggedNode) return;
+            n.vx *= 0.85;
+            n.vy *= 0.85;
+            n.x += n.vx;
+            n.y += n.vy;
+        });
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const worldX = (e.clientX - rect.left - canvas.width / 2 - cameraX) / zoom;
+        const worldY = (e.clientY - rect.top - canvas.height / 2 - cameraY) / zoom;
+        for (let id in nodes) {
+            let n = nodes[id];
+            if (Math.hypot(n.x - worldX, n.y - worldY) <= n.radius + 5) {
+                draggedNode = n;
+                return;
+            }
+        }
+        isPanning = true; startX = e.clientX; startY = e.clientY;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const worldX = (e.clientX - rect.left - canvas.width / 2 - cameraX) / zoom;
+        const worldY = (e.clientY - rect.top - canvas.height / 2 - cameraY) / zoom;
+
+        if (draggedNode) {
+            draggedNode.x = worldX;
+            draggedNode.y = worldY;
+            draggedNode.vx = 0; draggedNode.vy = 0;
+        } else if (isPanning) {
+            cameraX += e.clientX - startX;
+            cameraY += e.clientY - startY;
+            startX = e.clientX;
+            startY = e.clientY;
+        }
+    });
+
+    canvas.addEventListener('mouseup', () => { draggedNode = null; isPanning = false; });
+    canvas.addEventListener('mouseleave', () => { draggedNode = null; isPanning = false; });
+
+    canvas.addEventListener('wheel', (e) => {
+        zoom = e.deltaY < 0 ? zoom * 1.15 : zoom / 1.15;
+        zoom = Math.max(0.15, Math.min(5.0, zoom));
+    });
+
+    canvas.addEventListener('dblclick', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const worldX = (e.clientX - rect.left - canvas.width / 2 - cameraX) / zoom;
+        const worldY = (e.clientY - rect.top - canvas.height / 2 - cameraY) / zoom;
+        for (let id in nodes) {
+            let n = nodes[id];
+            if (Math.hypot(n.x - worldX, n.y - worldY) <= n.radius + 5) {
+                currentRoomId = n.id;
+                updateStats();
+                appendStream(`> @go ${n.id} (Teleport via dubbelklik)`);
+                appendStream(`Je bent verplaatst naar ${n.title}.`);
+                return;
+            }
+        }
+    });
+
+    function render() {
+        runPhysics();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.save();
+        ctx.translate(canvas.width / 2 + cameraX, canvas.height / 2 + cameraY);
+        ctx.scale(zoom, zoom);
+
+        ctx.strokeStyle = "#c7c7cc";
+        ctx.lineWidth = 1.5;
+        edges.forEach(edge => {
+            const n1 = nodes[edge.src], n2 = nodes[edge.tgt];
+            if (n1 && n2) {
+                ctx.beginPath();
+                ctx.moveTo(n1.x, n1.y);
+                ctx.lineTo(n2.x, n2.y);
+                ctx.stroke();
+
+                ctx.fillStyle = "#8e8e93";
+                ctx.font = "9px -apple-system, sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(edge.name, (n1.x + n2.x) / 2, (n1.y + n2.y) / 2 - 4);
+            }
+        });
+
+        for (let id in nodes) {
+            let n = nodes[id];
+            let isCurrent = (id === currentRoomId);
+
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.radius, 0, 2 * Math.PI);
+            ctx.fillStyle = isCurrent ? "#ff3b30" : "#34c759";
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = isCurrent ? "#d70015" : "#248a3d";
+            ctx.stroke();
+
+            ctx.fillStyle = "#1e1e1e";
+            ctx.font = "600 10px -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(n.title, n.x, n.y - n.radius - 6);
+            ctx.fillStyle = "#6e6e6e";
+            ctx.font = "9px monospace";
+            ctx.fillText(n.id, n.x, n.y + n.radius + 12);
+        }
+
+        ctx.restore();
+        requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+</script>
+</body>
+</html>
